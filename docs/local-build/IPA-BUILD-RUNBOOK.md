@@ -96,3 +96,20 @@ including both `wine/drive_c/users/mythic` and `mobile` where present. Do not
 automatically resolve Cloud conflicts. Device tests must cover marquee in both
 directions, single/group movement, edge clamping, alignment, pinch/slider sizes,
 locks, rotation, interruption and save/reload. CI success is not device success.
+
+## Verifier-only repair using completed native components
+
+If the app compiled and only packaging verification needs repair, dispatch Build IPA
+on the feature branch with `native_run_id` set to the existing completed run (for
+this checkpoint, `51909114102`). This selects one recovery Mac job; the ordinary
+native jobs are skipped. Do not use this mode for changed app/native source or
+recipes. `tools/validate-native-run.py` refuses any change outside its explicit
+verification/CI/documentation allowlist and requires successful native jobs, same
+repository/source provenance, matching SDK and all ten non-expired donor artifacts.
+Run `tests/host/check-native-run-recovery.py` and the repaired IPA verifier tests
+before dispatch. Preserve exact app dependency cache keys and the original Debug
+build/runtime verifiers. The normal mode remains available with an empty input.
+
+Xcode Debug builds may put app code in a directly loaded Madeira.debug.dylib.
+Verify actual Mach-O linkage and that dylib's code, rather than expecting every
+Swift type name inside the small main loader or accepting arbitrary bundle strings.

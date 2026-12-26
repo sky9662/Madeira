@@ -5,6 +5,7 @@ not evidence of an iOS build. The build runs the same verifier on the real IPA.
 import importlib.util
 from pathlib import Path
 import plistlib
+import struct
 import tempfile
 import zipfile
 
@@ -15,10 +16,18 @@ spec.loader.exec_module(module)
 source = 'a' * 40
 identity, version = 'com.willfaust.madeora', '0.3.6'
 prefix = 'Payload/Madeira.app/'
+def macho(kind=2, marker=b'TouchControlEditState', dependency=None, command=0xc):
+    load = b''
+    if dependency:
+        name = dependency.encode() + b'\0'
+        size = (24 + len(name) + 7) // 8 * 8
+        load = struct.pack('<6I', command, size, 24, 0, 0, 0) + name
+        load = load.ljust(size, b'\0')
+    return struct.pack('<8I', 0xfeedfacf, 0x0100000c, 0, kind, int(bool(load)), len(load), 0, 0) + load + marker
 info = dict(CFBundleIdentifier=identity, CFBundleShortVersionString=version,
             CFBundleExecutable='Madeira', MadeiraCommit=source, MadeiraControllerEditor=1)
 files = {'Info.plist': plistlib.dumps(info),
-         'Madeira': bytes.fromhex('cffaedfe0c000001') + b'TouchControlEditState',
+         'Madeira': macho(),
          'prefix-template.tar.gz': b'prefix fixture', 'arm64ec-windows/xtajit64.dll': b'DLL fixture',
          'x86_64-vcruntime/vcruntime140.dll': b'DLL fixture',
          'legal/THIRD-PARTY-NOTICES.md': b'Includes work from BCD by thebcd69'}
@@ -48,10 +57,26 @@ with tempfile.TemporaryDirectory(prefix='madeira-ipa-check-') as tmp:
     for name in files:
         write({key: value for key, value in files.items() if key != name})
         rejected('missing ' + name)
-    write(dict(files, Madeira=bytes.fromhex('cffaedfe0c000001') + b'old app'))
+    write(dict(files, Madeira=macho(marker=b'old app')))
     rejected('editor absent from binary')
     write(dict(files, Madeira=b'not arm64 TouchControlEditState'))
     rejected('wrong executable architecture')
+    debug = dict(files, Madeira=macho(marker=b'loader', dependency='@rpath/Madeira.debug.dylib'),
+                 **{'Madeira.debug.dylib': macho(kind=6)})
+    write(debug)
+    assert verify()['editor_code'] == 'Madeira.debug.dylib'
+    print('PASS: directly linked Xcode Debug app code')
+    write(dict(debug, Madeira=macho(marker=b'loader')))
+    rejected('unreferenced debug dylib')
+    write(dict(debug, **{'Madeira.debug.dylib': macho(kind=6, marker=b'old app')}))
+    rejected('editor missing from linked debug dylib')
+    write(dict(debug, **{'Madeira.debug.dylib': macho(kind=2)}))
+    rejected('executable posing as debug dylib')
+    write({name: data for name, data in debug.items() if name != 'Madeira.debug.dylib'})
+    rejected('missing linked debug dylib')
+    for malformed in [b'', macho()[:20], struct.pack('<8I', 0xfeedfacf, 0x0100000c, 0, 2, 1, 8, 0, 0) + struct.pack('<2I', 0xc, 0)]:
+        write(dict(files, Madeira=malformed))
+        rejected('malformed Mach-O header/load table')
     write(files)
     data = path.read_bytes().replace(b'prefix fixture', b'broken fixture', 1)
     path.write_bytes(data)

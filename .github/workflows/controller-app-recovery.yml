@@ -1,0 +1,165 @@
+name: Controller editor IPA recovery
+
+on:
+  workflow_call:
+    inputs:
+      native_run_id:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  GIT_CONFIG_COUNT: ${{ vars.MADEIRA_RPMALLOC_MIRROR || '1' }}
+  GIT_CONFIG_KEY_0: url.https://github.com/camhoc/Madeira.git.insteadOf
+  GIT_CONFIG_VALUE_0: https://github.com/willfaust/rpmalloc.git
+
+jobs:
+  app:
+    runs-on: xcode-27
+    timeout-minutes: 360
+    env:
+      MADEIRA_RUNTIME_REUSE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - id: sdk
+        run: bash tools/build/ci-input-key.sh
+      - name: Verify donor jobs, artifacts, SDK and unchanged native/app inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DONOR_RUN: ${{ inputs.native_run_id }}
+          CURRENT_SDK: ${{ steps.sdk.outputs.key }}
+        run: python3 tools/validate-native-run.py "$DONOR_RUN" "$CURRENT_SDK"
+      - name: Check repaired verifier and recovery guard
+        run: |
+          python3 tests/host/check-controller-editor-ipa.py
+          python3 tests/host/check-native-run-recovery.py
+      - name: Keep the verified build environment
+        env:
+          CURRENT_SDK: ${{ steps.sdk.outputs.key }}
+          CURRENT_IPA: ${{ steps.sdk.outputs.ipa }}
+        run: |
+          echo "MADEIRA_PLANNED_SDK=$CURRENT_SDK" >> "$GITHUB_ENV"
+          echo "MADEIRA_RUNTIME_SDK=$CURRENT_SDK" >> "$GITHUB_ENV"
+          echo "MADEIRA_PLANNED_IPA=$CURRENT_IPA" >> "$GITHUB_ENV"
+      - name: Recover verified LLVM outputs
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.native_run_id }}
+          name: native-llvm-${{ steps.sdk.outputs.key }}
+          path: toolchains
+      - name: Recover verified FEX outputs
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.native_run_id }}
+          name: native-fex-${{ steps.sdk.outputs.key }}
+          path: FEX/build-ios
+      - name: Recover verified i386 outputs
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.native_run_id }}
+          name: native-i386-${{ steps.sdk.outputs.key }}
+          path: app/Madeira/i386-windows
+      - name: Recover verified runtime components
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.native_run_id }}
+          pattern: runtime-*
+          path: .runtime-cache
+          merge-multiple: true
+      - id: pins
+        run: |
+          echo "wine=$(git rev-parse HEAD:wine)" >> "$GITHUB_OUTPUT"
+          echo "dxmt=$(git rev-parse HEAD:dxmt)" >> "$GITHUB_OUTPUT"
+      # Seed the split caches only when every legacy input still matches.
+      - uses: actions/cache/restore@v4
+        with:
+          key: plan19-${{ steps.sdk.outputs.key }}-deps-v2-${{ hashFiles('build/gnutls-ios/**', 'build/ffmpeg/build.sh', 'build/ffmpeg/src/**', 'build/freetype-ios/build.sh', 'tools/build/build-freetype-ios.sh', 'tools/build/setup-llvm-mingw.sh') }}
+          path: |
+            toolchains/llvm-mingw-*
+            toolchains/gnutls-ios
+            build/gnutls-ios/obj/*.done
+            toolchains/ffmpeg-ios
+            build/ffmpeg/obj
+            build/freetype-ios/build
+            research/freetype
+      - id: cache-mingw
+        uses: actions/cache@v4
+        with:
+          key: mingw-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/build/setup-llvm-mingw.sh') }}
+          path: toolchains/llvm-mingw-*
+      - id: cache-gnutls
+        uses: actions/cache@v4
+        with:
+          key: plan19-${{ steps.sdk.outputs.key }}-gnutls-${{ hashFiles('build/gnutls-ios/build.sh', 'build/gnutls-ios/src/**', 'tools/build/sync-gnutls-libs.sh') }}
+          path: |
+            toolchains/gnutls-ios
+            build/gnutls-ios/obj/*.done
+      - id: cache-ffmpeg
+        uses: actions/cache@v4
+        with:
+          key: plan19-${{ steps.sdk.outputs.key }}-ffmpeg-${{ hashFiles('build/ffmpeg/build.sh', 'build/ffmpeg/src/**') }}
+          path: |
+            toolchains/ffmpeg-ios
+            build/ffmpeg/obj
+      - id: cache-freetype
+        uses: actions/cache@v4
+        with:
+          key: plan19-${{ steps.sdk.outputs.key }}-freetype-${{ hashFiles('build/freetype-ios/build.sh', 'tools/build/build-freetype-ios.sh') }}
+          path: |
+            build/freetype-ios/build
+            research/freetype
+      - id: cache-rppairing
+        uses: actions/cache@v4
+        with:
+          key: plan19-${{ steps.sdk.outputs.rust }}-rppairing-${{ hashFiles('build/rppairing-ios/**', '.cargo/**', 'rust-toolchain', 'rust-toolchain.toml') }}
+          path: |
+            app/Madeira/libmadeira_rppairing.a
+            app/Madeira/legal/LICENSES-rppairing-crates.txt
+      - id: cache-xodus
+        uses: actions/cache@v4
+        with:
+          key: plan19-${{ steps.sdk.outputs.rust }}-xodus-${{ hashFiles('build/xodus-ios/**', '.cargo/**', 'rust-toolchain', 'rust-toolchain.toml') }}
+          path: |
+            app/Madeira/libmadeira_xodus.a
+      - uses: actions/cache@v4
+        with:
+          key: plan19-${{ steps.sdk.outputs.key }}-wine-host-${{ steps.pins.outputs.wine }}-${{ hashFiles('tools/build/build-wine.sh', 'tools/build/setup-llvm-mingw.sh') }}
+          path: |
+            wine/build-macos
+            wine/build-arm64ec
+      - uses: actions/cache@v4
+        with:
+          key: plan19-${{ steps.sdk.outputs.graphics }}-dxmt-ios-${{ steps.pins.outputs.dxmt }}-${{ steps.pins.outputs.wine }}-${{ hashFiles('build/dxmt-ios/build.sh', 'build/dxmt-patches/**', 'tools/build/build-dxmt-ios.sh', 'tools/build/build-shader-headers.sh', 'tools/build/build-llvm-ios.sh', 'build/madeira-d3d12/deps.sh', 'madeira-d3d12/src/**', 'madeira-d3d12/tests/native/**', 'madeira-d3d12/third_party/**', 'app/Madeira/d3d12/**') }}
+          path: |
+            app/Madeira/libdxmt_combined.a
+            build/dxmt-ios/shader-headers
+      - name: Build IPA from unchanged app and native sources
+        run: tools/build-ipa.sh
+      - name: Verify actual controller editor IPA
+        run: python3 tools/verify-controller-editor-ipa.py dist/Madeira.ipa --source "$(git rev-parse HEAD)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Madeira-ipa
+          path: dist/Madeira.ipa
+          retention-days: 30
+          if-no-files-found: error
+          overwrite: true
+          compression-level: 0
+      - name: Retain failed payload only for diagnosis
+        if: failure() && hashFiles('dist/Madeira.ipa') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: diagnostic-unverified-ipa
+          path: dist/Madeira.ipa
+          retention-days: 1
+          if-no-files-found: error
+          compression-level: 0

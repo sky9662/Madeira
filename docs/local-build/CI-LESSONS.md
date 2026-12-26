@@ -139,3 +139,31 @@ Use rerun-failed-jobs for the verified failed set, preserving the successful pla
 instead of retrying only one independent prerequisite or restarting the whole run.
 Attempt 11 was requested this way. Monitoring continues; native build and actual
 IPA packaging remain pending until real logs/artifacts prove them.
+
+### Run #3 attempt 38 — Debug loader is not the app code
+
+All native jobs eventually passed at the unchanged source `f1b71a47f7c86e505fdb8b053f5fe98b11d6ba27`:
+LLVM, FEX, i386 and all seven runtime components. App job 160739489215 on attempt 38
+reported `BUILD SUCCEEDED`, passed the original runtime/ZIP IPA verifier and TLS
+index check, then failed the new verifier at `compiled controller editor is missing
+from application` (2026-12-26 18:51:30 UTC). This is a verifier error, not a compile
+failure or proof of a missing Xcode source: its own log compiles TouchControlEditing.swift
+and links Madeira.debug.dylib with `ENABLE_DEBUG_DYLIB=YES`.
+
+Xcode's Debug executable is a loader; the compiled app code is in its directly loaded
+debug dylib. The repaired verifier parses the arm64 Mach-O load commands and accepts
+the editor marker only in the actual executable or its directly referenced, valid
+MH_DYLIB debug payload. It does not search arbitrary bundled files. Positive Debug
+loader and negative missing/unlinked/malformed/wrong-kind/marker-free cases retain
+the original identity, source, CRC, resources and attribution gates.
+
+Use the opt-in `native_run_id` workflow input for this verifier-only repair, not
+another full native build. The recovery job checks the immutable donor SHA, same
+repository/branch, successful component jobs, all ten unexpired artifacts with
+the current exact SDK fingerprint, and a narrow allowlist of repair-only changed
+files. App/native sources, pins and build recipes must be byte-identical to the
+donor. It restores the same app dependency cache keys and uses the original build
+and runtime verification scripts. Native artifacts are never accepted solely by
+name or from another repository. A failed payload may be retained as explicitly
+`diagnostic-unverified-ipa`; only a verified payload is uploaded as `Madeira-ipa`.
+Recovery CI and real repaired IPA verification remain pending until recorded below.
