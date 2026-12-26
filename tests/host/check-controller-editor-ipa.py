@@ -62,6 +62,7 @@ assert 'feature/controller-editor-enhancements' in workflow
 assert workflow.count('python3 tools/verify-controller-editor-ipa.py dist/Madeira.ipa --source "$(git rev-parse HEAD)"') == 2
 assert workflow.count('retention-days: 30') == 2
 assert 'cancel-in-progress: false' in workflow
+assert "GIT_CONFIG_COUNT: ${{ vars.MADEIRA_RPMALLOC_MIRROR || '1' }}" in workflow
 pack = (root / 'tools/build/package-ipa.sh').read_text()
 assert pack.index("info['MadeiraCommit'] = source") < pack.index('codesign --force --sign -')
 assert 'python3 "$ROOT/tools/verify-controller-editor-ipa.py"' in pack

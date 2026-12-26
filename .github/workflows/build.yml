@@ -22,7 +22,7 @@ concurrency:
 # camhoc/Madeira branch fix/rpmalloc-madeira-0.2.180; the pinned SHA is unchanged.
 # Off switch: repository variable MADEIRA_RPMALLOC_MIRROR = 0 (see tools/build/rpmalloc-mirror.sh).
 env:
-  GIT_CONFIG_COUNT: ${{ vars.MADEIRA_RPMALLOC_MIRROR == '0' && '0' || '1' }}
+  GIT_CONFIG_COUNT: ${{ vars.MADEIRA_RPMALLOC_MIRROR || '1' }}
   GIT_CONFIG_KEY_0: url.https://github.com/camhoc/Madeira.git.insteadOf
   GIT_CONFIG_VALUE_0: https://github.com/willfaust/rpmalloc.git
 

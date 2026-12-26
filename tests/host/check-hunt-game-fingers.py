@@ -57,6 +57,9 @@ start = 'var dragStart: CGPoint?' if 'var dragStart' in button else ''
 
 program = r'''
 import Foundation
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
 #if canImport(Glibc)
 import Glibc
 #endif
@@ -93,7 +96,7 @@ final class View {
     func moved(_ touches: Set<UITouch>) { ''' + direct('touchesMoved(') + r''' }
     func ended(_ touches: Set<UITouch>) { ''' + direct('touchesEnded(') + r''' }
     func cancelled(_ touches: Set<UITouch>) { ''' + direct('touchesCancelled(') + r''' }
-    func at(_ t: UITouch, _ x: Int, _ p: UITouch.Phase) { t.at = CGPoint(x: x, y: 5); t.phase = p
+    func at(_ t: UITouch, _ x: Int, _ p: UITouch.Phase) { t.at = CGPoint(x: CGFloat(x), y: 5); t.phase = p
         switch p { case .began: began([t]); case .moved: moved([t]); case .ended: ended([t]); case .cancelled: cancelled([t]) } }
 }
 /// Finger `a` drags from 10; finger `b` comes down at 500 and lifts by `lift`; `a` drags on and lifts.

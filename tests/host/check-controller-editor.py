@@ -172,9 +172,12 @@ tests = tests.replace('__GESTURE_CALLBACKS__', callbacks)
 
 with tempfile.TemporaryDirectory(prefix='madeira-editor-') as tmp:
     src, exe = Path(tmp) / 'main.swift', Path(tmp) / 'check'
+    types, core_source = Path(tmp) / 'LayoutTypes.swift', Path(tmp) / 'TouchControlEditing.swift'
+    types.write_text(header + actions + touch)
     def run(core):
-        src.write_text(header + actions + touch + core + tests)
-        subprocess.run([os.environ.get('SWIFTC', 'swiftc'), '-swift-version', '5', str(src), '-o', str(exe)], check=True)
+        src.write_text(header + tests)
+        core_source.write_text(core)
+        subprocess.run([os.environ.get('SWIFTC', 'swiftc'), '-swift-version', '5', str(types), str(core_source), str(src), '-o', str(exe)], check=True)
         return subprocess.run([str(exe)], capture_output=True, text=True, check=False)
     result = run(editing)
     print(result.stdout, end='')

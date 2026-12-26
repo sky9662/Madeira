@@ -63,3 +63,27 @@ The bootstrap test mocks Darwin, xcodebuild and build scripts but omitted xcrun;
 on Linux this stopped at tool presence before the fixture could exercise pairing.
 Add xcrun to that same mock command set. This is a host fixture fix, not a substitute
 for real Xcode or a claim that WSL can build an IPA.
+
+### Run #1 — Darwin CoreGraphics imports (2026-12-26)
+
+[Run #1](https://github.com/sky9662/Madeira/actions/runs/51898194845), source
+`75ddb8a7f5f204b626358d40452f70d9bd301ad1`, ran on macOS 27.0.1,
+`xcode-27-arm64` image `20261216.0451.1`. Existing build/cache/native-link preflights,
+all layout/preset checks including SwiftUI canvas hit shapes, and the new compiled
+editor behavior plus missing-snap negative control passed. The next command,
+`check-hunt-game-fingers.py`, failed compiling its generated Swift harness:
+`CGPoint has no member zero`, missing CGRect intersects/standardized and CGPoint
+Equatable, and an Int-to-Double coordinate error. Foundation alone exposes different
+geometry overlays on Darwin versus Linux. Import CoreGraphics conditionally in the
+harness and the production editor file, and explicitly convert the fixture's Int
+coordinate to CGFloat. Preserve all assertions. Native components were skipped by
+the dependency gate; no IPA. Require a subsequent macOS pass, not just Linux proof.
+
+The same real log showed `GIT_CONFIG_COUNT: 0` although this fork has no Actions
+variables (confirmed through the repository variables API). FEX still pins rpmalloc
+`f7f3e0bd735c565f3a3e3ad0e47b42ea99c61798`, so losing the global rewrite would expose
+the already-known nested checkout failure before build-fex-ios.sh can set it up.
+Use the variable's explicit value with a default of string `1`
+(`vars.MADEIRA_RPMALLOC_MIRROR || '1'`) instead of the inherited equality ternary.
+Keep explicit string `0` as the documented opt-out and preserve both rewrite URLs
+and every source pin. Verify the effective value in the next runner's checkout log.

@@ -6,6 +6,9 @@
 // BCDTouchControls.swift, sky9662/bcd-games at 2fa14a0b1fcdd983f51897ff425e5f2c2ecdf917.
 
 import Foundation
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
 
 /// Editor-only state. No selection, gesture baseline or guide enters a saved layout.
 struct TouchControlEditState {
