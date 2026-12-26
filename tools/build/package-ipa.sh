@@ -53,6 +53,18 @@ xcodebuild \
 
 python3 "$ROOT/tools/build/runtime-components.py" bundle "$APP"
 
+# Stamp the exact source before signing. Selection state remains editor-only.
+python3 - "$APP/Info.plist" "$(git -C "$ROOT" rev-parse HEAD)" <<'PY'
+import plistlib, sys
+path, source = sys.argv[1:]
+with open(path, 'rb') as stream:
+    info = plistlib.load(stream)
+info['MadeiraCommit'] = source
+info['MadeiraControllerEditor'] = 1
+with open(path, 'wb') as stream:
+    plistlib.dump(info, stream, fmt=plistlib.FMT_BINARY)
+PY
+
 # Preserve Madeira's requested JIT/debug entitlements in the IPA. SideStore will
 # replace this ad-hoc signature with the user's development signature while
 # retaining the supported entitlements.
@@ -88,3 +100,4 @@ rm -rf "$DIST/Payload"
 [[ -s "$DIST/Madeira.ipa" ]] || { echo "ERROR: failed to create IPA" >&2; exit 1; }
 unzip -tq "$DIST/Madeira.ipa" >/dev/null
 python3 "$ROOT/tools/build/runtime-components.py" ipa "$DIST/Madeira.ipa"
+python3 "$ROOT/tools/verify-controller-editor-ipa.py" "$DIST/Madeira.ipa" --source "$(git -C "$ROOT" rev-parse HEAD)"

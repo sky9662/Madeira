@@ -1,0 +1,98 @@
+# Madeira IPA build runbook
+
+Read this and [CI-LESSONS.md](CI-LESSONS.md) before every IPA build or upstream upgrade.
+The user requires these lessons to persist across future development tasks.
+
+## Sources read for this port
+
+All four documents were read in full from `sky9662/bcd-games`, branch
+`feature/bcd-0712-upstream-cloud-ipa`: `AGENTS.md`,
+`docs/local-build/IPA-BUILD-RUNBOOK.md`, `docs/local-build/CI-LESSONS.md`, and
+`docs/UPSTREAM-CLOUD-CODEX-HANDOFF.md`. Historical checkpoints in them are superseded
+by their verified Run #66 entry, not evidence that a previously failed run succeeded.
+
+[BCD Run #66](https://github.com/sky9662/bcd-games/actions/runs/45652561853) built
+source `2fa14a0b1fcdd983f51897ff425e5f2c2ecdf917`. Its two 0.1.712 unsigned IPAs
+were payload-verified; physical-device validation remained pending. Its artifact
+15049313063 expired 2026-12-09. It is historical build evidence, not a new download
+or proof that Madeira 0.3.6 builds.
+
+## Current source baseline and adaptation
+
+Official Madeira `d7b30a32968c794f43ca5c8e3c249404b272703e` (0.3.6).
+Use its current build scripts and architecture, not the entire BCD workflow or app.
+The official source pins are:
+
+| Component | Git commit |
+| --- | --- |
+| FEX | `03cd1f7882878699b73f7cfd95f00610c83a9a03` |
+| Wine | `3ec1848deb51b37d8ebe307341ae7a60d3d53558` |
+| DXMT | `894091fc2525a7f3efb711a8f49a7ba0529c0d03` |
+| Madeira Dock | `ea4cbe744e04f1ab67f8c96ea0ccf309799b03a2` |
+
+The current workflow splits LLVM/FEX/i386/runtime/app stages and fingerprints each
+component's source, scripts and SDK. Preserve that design and exact caches. BCD's
+older pins, LLVM 22 component setting, two bundle identities and feature-specific
+DLL markers are not automatically appropriate to this newer tree.
+
+`xcode-27` is a GitHub-hosted runner label, not a required private runner. Confirmed
+by [GitHub's GA announcement](https://blog.github.com/changelog/2026-10-15-xcode-27-runner-image-generally-available/).
+The current ntdll code needs iOS 27 SDK fields. Keep this runner and Debug build;
+do not silently downgrade Xcode/SDK to make scheduling easier.
+
+## Before a push or dispatch
+
+1. Fetch the target branch, inspect its SHA, dirty files and active/queued runs.
+   Push triggers this feature branch's build. Do not also manually dispatch it.
+   Keep main as upstream-only and never change the old BCD project.
+2. Read CONTRIBUTING.md, review licence attribution and sign off commits.
+3. Run `git diff --check`, Python syntax and `bash -n tools/build/package-ipa.sh`.
+   Run `python3 tests/host/check-controller-editor.py`,
+   `python3 tests/host/check-control-presets.py`,
+   `python3 tests/host/check-hunt-game-fingers.py`, and
+   `python3 tests/host/check-controller-editor-ipa.py`.
+   Set SWIFTC to the installed Swift compiler where necessary. Windows alone has
+   no Xcode; WSL Swift tests exercise the actual pure/editor code, not UIKit.
+4. The macOS plan stage also runs existing build/cache/link/runtime preflights,
+   SwiftUI canvas tests and converter hash verification before native builds.
+   Missing fixture or unavailable native execution must be reported explicitly.
+5. Verify converter iOS SHA256
+   `073f903be98e973ff38f4d79f2c48d61ef938754a77b1caedda79c9f05a068c2` and its header
+   manifests via `bash build/madeira-d3d12/deps.sh`. Unlike BCD's exported tree,
+   this upstream checkout tracks the correct dylib. Do not fetch a substitute.
+6. Preserve the current rpmalloc mirror in workflow environment and
+   `tools/build/rpmalloc-mirror.sh`: FEX's exact nested pin is absent from the old
+   willfaust/rpmalloc branches. Do not alter the FEX pin to evade this.
+
+## Failure handling
+
+Read the complete first fatal step, surrounding logs and annotations. Record run
+URL/number/source, exact command/assertion, observed cause versus hypothesis,
+changed files/fix commit, local checks and subsequent CI proof in CI-LESSONS.md.
+Fix the actual cause before another run. A repeated assertion requires control-flow
+analysis and a real positive/negative regression, not longer sleeps or looser tests.
+Keep successful caches; never bypass compiler, runtime-DLL or IPA verification.
+
+## Packaging and delivery gate
+
+The current identity is `com.willfaust.madeora` (the spelling is upstream's), version
+`0.3.6`. Do not reuse BCD's identity/version or package unrelated variants.
+`tools/build/package-ipa.sh` builds Debug, stamps `MadeiraCommit` and
+`MadeiraControllerEditor` before ad-hoc signing, retains JIT entitlements and checks
+the existing runtime payload. `tools/verify-controller-editor-ipa.py` additionally
+checks ZIP CRC, one app, exact bundle ID/version/source, ARM64 Mach-O, compiled
+TouchControlEditState and bundled BCD attribution. Run it on both fresh/cached IPA
+paths, before upload; the synthetic verifier fixtures are not a real IPA build.
+
+The `Madeira-ipa` Actions artifact retains `dist/Madeira.ipa` for 30 days. Record
+the real run/artifact URL, source SHA, artifact expiry, IPA SHA256 and actual pass/skip
+evidence. Keep a downloaded verified copy when possible. A green workflow without
+the actual payload is insufficient. Documentation-only updates do not invalidate
+an active build; record its actual SHA instead of dispatching another run.
+
+Sign with the user's existing sideloading method and enable JIT as needed. Do not
+install automatically. Before device use, back up existing layouts and saves,
+including both `wine/drive_c/users/mythic` and `mobile` where present. Do not
+automatically resolve Cloud conflicts. Device tests must cover marquee in both
+directions, single/group movement, edge clamping, alignment, pinch/slider sizes,
+locks, rotation, interruption and save/reload. CI success is not device success.

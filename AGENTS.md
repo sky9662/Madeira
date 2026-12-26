@@ -1,0 +1,37 @@
+# Madeira controller editor development
+
+Before building an IPA or changing CI, read [the IPA runbook](docs/local-build/IPA-BUILD-RUNBOOK.md)
+and [persistent CI lessons](docs/local-build/CI-LESSONS.md) in full. These carry forward the
+applicable lessons from sky9662/bcd-games Run #66, source
+`2fa14a0b1fcdd983f51897ff425e5f2c2ecdf917`. Read those documents again when upgrading
+upstream. Update the failure ledger after each new failure or confirmed fix.
+
+Work on `feature/controller-editor-enhancements`. Keep `main` identical to official
+willfaust/Madeira; never add feature or CI commits to it. The old BCD repository is
+read-only reference. Do not mix touch acceleration, Turing, Cloud changes or other
+features into this port. Do not open an upstream PR before the user's device test.
+
+Follow [CONTRIBUTING.md](CONTRIBUTING.md): sign off commits (`git commit -s`), preserve
+all copyright/licence notices and Madeira's Converter Exception. Reused BCD Material
+retains its GPL-3.0-only and LICENSE-BCD.md terms; do not relabel it GPL-3.0-or-later.
+Do not modify FEX source: its contribution policy prohibits AI-generated code.
+
+Keep the existing TouchControl/ControlPreset schemas and native Madeira controller
+architecture. Selection and gesture state are transient. Preserve locks, normalised
+positions, real control shapes and layout/session scale. Alignment uses BCD's 7 pt
+nearest edge/centre algorithm and 80 pt cross-axis proximity, always enabled.
+
+Before pushing a workflow change, inspect active/queued runs and existing artifacts.
+Follow the push-triggered run; do not dispatch a duplicate or cancel another run.
+Documentation-only commits do not require rebuilding identical inputs. Report the
+actual build source SHA separately from later documentation commits.
+
+Run focused Swift editor/layout/interruption regressions and IPA-verifier negative
+controls before the expensive macOS jobs. Preserve existing assertions; unavailable
+macOS/UIKit/fixture checks are not passes. Diagnose full first-fatal-step logs before
+retrying; retain verified caches and only change proven affected inputs.
+
+Success requires the actual IPA artifact, ZIP integrity, bundle ID/version/source SHA,
+compiled editor marker, existing runtime-component verification and retained licence
+notices. CI success is not iPhone validation. Do not touch device saves or automatically
+resolve Cloud conflicts. Retain downloadable artifacts and record their SHA256/expiry.

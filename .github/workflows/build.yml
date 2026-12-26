@@ -2,7 +2,7 @@ name: Build IPA
 
 on:
   push:
-    branches: [main, 'codex/pr-build-*']
+    branches: [main, 'codex/pr-build-*', feature/controller-editor-enhancements]
   pull_request:
   workflow_dispatch:
 
@@ -11,7 +11,7 @@ permissions:
 
 concurrency:
   group: ipa-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 # A complete IPA cache is scoped by the checked-out tree and build environment.
 # Native libraries and runtime components have separate source/SDK caches.
@@ -52,6 +52,13 @@ jobs:
           python3 tests/host/check-dxmt-d9-vb-range.py
       - name: Check touch control layouts and editor
         run: python3 tests/host/check-control-presets.py
+      - name: Check controller editor selection, snapping and gestures
+        run: |
+          python3 tests/host/check-controller-editor.py
+          python3 tests/host/check-hunt-game-fingers.py
+          python3 tests/host/check-controller-editor-ipa.py
+      - name: Verify pinned Metal Shader Converter before native builds
+        run: bash build/madeira-d3d12/deps.sh
       - name: Check shell function definitions precede their calls
         run: |
           python3 tests/host/check-sh-functions-defined-first.py --self-test
@@ -91,10 +98,12 @@ jobs:
           test -s dist/Madeira.ipa
           unzip -tq dist/Madeira.ipa
           python3 tools/build/runtime-components.py ipa dist/Madeira.ipa
+          python3 tools/verify-controller-editor-ipa.py dist/Madeira.ipa --source "$(git rev-parse HEAD)"
       - uses: actions/upload-artifact@v4
         with:
           name: Madeira-ipa
           path: dist/Madeira.ipa
+          retention-days: 30
           if-no-files-found: error
           overwrite: true
           compression-level: 0
@@ -420,6 +429,8 @@ jobs:
           merge-multiple: true
       - name: Build IPA
         run: tools/build-ipa.sh
+      - name: Verify controller editor IPA provenance and payload
+        run: python3 tools/verify-controller-editor-ipa.py dist/Madeira.ipa --source "$(git rev-parse HEAD)"
       - uses: actions/cache/save@v4
         with:
           key: ${{ needs.plan.outputs.ipa }}
@@ -428,6 +439,7 @@ jobs:
         with:
           name: Madeira-ipa
           path: dist/Madeira.ipa
+          retention-days: 30
           if-no-files-found: error
           overwrite: true
           compression-level: 0
