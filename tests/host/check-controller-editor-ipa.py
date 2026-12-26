@@ -5,6 +5,7 @@ not evidence of an iOS build. The build runs the same verifier on the real IPA.
 import importlib.util
 from pathlib import Path
 import plistlib
+import re
 import struct
 import tempfile
 import zipfile
@@ -14,7 +15,10 @@ spec = importlib.util.spec_from_file_location('ipa_verifier', root / 'tools/veri
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 source = 'a' * 40
-identity, version = 'com.willfaust.madeora', '0.3.6'
+identity, version = 'com.willfaust.madeora', '0.3.13'
+project = (root / 'app/Madeira.xcodeproj/project.pbxproj').read_text()
+assert set(re.findall(r'MARKETING_VERSION = ([^;]+);', project)) == {version}
+assert f"parser.add_argument('--version', default='{version}')" in (root / 'tools/verify-controller-editor-ipa.py').read_text()
 prefix = 'Payload/Madeira.app/'
 def macho(kind=2, marker=b'TouchControlEditState', dependency=None, command=0xc):
     load = b''

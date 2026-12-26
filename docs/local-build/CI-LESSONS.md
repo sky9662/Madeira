@@ -3,7 +3,7 @@
 Read [the runbook](IPA-BUILD-RUNBOOK.md) before changes/builds. Keep this file in
 every future development branch and update it with evidence after new failures.
 
-## BCD history and applicability to Madeira 0.3.6
+## BCD history and applicability to Madeira
 
 Source: full BCD runbook/lessons/handoff on
 `feature/bcd-0712-upstream-cloud-ipa`; successful reference
@@ -167,3 +167,43 @@ and runtime verification scripts. Native artifacts are never accepted solely by
 name or from another repository. A failed payload may be retained as explicitly
 `diagnostic-unverified-ipa`; only a verified payload is uploaded as `Madeira-ipa`.
 Recovery CI and real repaired IPA verification remain pending until recorded below.
+
+### Run #4 — actual 0.3.6 IPA verified and retained
+
+[Run #4](https://github.com/sky9662/Madeira/actions/runs/51997919249), source
+`41816c7390c2a2dccca8a04e5004825700f24e99`, attempt 5, app job 160794323219,
+completed successfully at 2026-12-26 21:04 UTC after four zero-step hosted-runner
+admission failures. The recovery guard confirmed all unchanged app/native inputs,
+donor jobs/artifacts and SDK `f4d1acaa8ca6770ebfa7`. Verifier/recovery regressions,
+real Xcode build, original runtime-component/ZIP verification, ntdll TLS index sync,
+JIT entitlement and repaired editor provenance verification passed. The loaded
+editor code was correctly found in `Madeira.debug.dylib`.
+
+[Madeira-ipa artifact 17935181906](https://github.com/sky9662/Madeira/actions/runs/51997919249/artifacts/17935181906)
+expires 2027-01-25 21:03:29 UTC. Its ZIP SHA256 is
+`1ba199fdb21d18f53d72eefd0e8d8beb8af250de2745461f78047a9719770635`.
+The actual IPA is 284390961 bytes, bundle `com.willfaust.madeora`, version 0.3.6,
+SHA256 `0604d08a234e031dfeecba7dc0ef6247a894f2adab6cc0453d966e9513c4a79d`.
+An independent download checked the outer artifact digest, ZIP CRC and the same
+IPA verifier/source/hash locally. This is actual payload evidence, not synthetic
+fixtures or iPhone validation.
+
+### Upstream 0.3.13 integration — separate validation required
+
+Final upstream comparison discovered official main had advanced to
+`8d10ecd9ecd9d4fcb03d9385f0b26bae61625e2d` (0.3.13). Fork main was fast-forwarded
+to that exact upstream commit. Merge the official changes into the feature branch,
+preserving the editor and upstream's new touch-cursor cancellation harness changes.
+The Layout storage schema remains upstream's. Update the verifier/fixture version
+with a regression tying it to Xcode MARKETING_VERSION, so an old hard-coded 0.3.6
+cannot reject an otherwise correct new IPA. FEX/Wine/DXMT pins and build inputs
+changed; Run #3 donor artifacts are ineligible. Use the normal pipeline, not the
+verifier-only recovery mode. The verified 0.3.6 IPA remains available while the
+0.3.13 integration is tested and built. Do not conflate their source/hash evidence.
+
+Local 0.3.13 merge preflight passed: compiled editor plus missing-snap negative
+control, layout round trips/built-in presets, updated touch-cursor/game-finger
+cancellation callbacks, Debug IPA verifier positive/negative controls, native donor
+guard, cache/build-input checks and all 4120 component invalidation cases. The
+tracked converter hash/header manifest and packaging shell syntax also passed.
+The Darwin SwiftUI canvas and real upgraded native/IPA build still require CI.

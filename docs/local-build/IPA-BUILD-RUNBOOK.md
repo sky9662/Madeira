@@ -19,15 +19,18 @@ or proof that Madeira 0.3.6 builds.
 
 ## Current source baseline and adaptation
 
-Official Madeira `d7b30a32968c794f43ca5c8e3c249404b272703e` (0.3.6).
+Current official baseline: `8d10ecd9ecd9d4fcb03d9385f0b26bae61625e2d` (0.3.13).
+The initial 0.3.6 baseline was `d7b30a32968c794f43ca5c8e3c249404b272703e`;
+its verified IPA checkpoint is recorded in CI-LESSONS.md. Fork main is fast-forwarded
+to the official baseline without feature commits. Native pins changed in 0.3.13:
 Use its current build scripts and architecture, not the entire BCD workflow or app.
 The official source pins are:
 
 | Component | Git commit |
 | --- | --- |
-| FEX | `03cd1f7882878699b73f7cfd95f00610c83a9a03` |
-| Wine | `3ec1848deb51b37d8ebe307341ae7a60d3d53558` |
-| DXMT | `894091fc2525a7f3efb711a8f49a7ba0529c0d03` |
+| FEX | `55f2478f1f90211ea762ed0bb4851a2adc9d3f05` |
+| Wine | `6a2d870c2e7fd4d1b16f7e078da5c1fdf080f11a` |
+| DXMT | `520a0f14ef450fbbbfb026cd0e7e46f0140d91ff` |
 | Madeira Dock | `ea4cbe744e04f1ab67f8c96ea0ccf309799b03a2` |
 
 The current workflow splits LLVM/FEX/i386/runtime/app stages and fingerprints each
@@ -76,7 +79,8 @@ Keep successful caches; never bypass compiler, runtime-DLL or IPA verification.
 ## Packaging and delivery gate
 
 The current identity is `com.willfaust.madeora` (the spelling is upstream's), version
-`0.3.6`. Do not reuse BCD's identity/version or package unrelated variants.
+`0.3.13`. The verifier's default and regression fixtures must match the Xcode
+MARKETING_VERSION after an upgrade. Do not reuse BCD's identity/version or package unrelated variants.
 `tools/build/package-ipa.sh` builds Debug, stamps `MadeiraCommit` and
 `MadeiraControllerEditor` before ad-hoc signing, retains JIT entitlements and checks
 the existing runtime payload. `tools/verify-controller-editor-ipa.py` additionally

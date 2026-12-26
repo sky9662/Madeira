@@ -11,6 +11,11 @@ willfaust/Madeira; never add feature or CI commits to it. The old BCD repository
 read-only reference. Do not mix touch acceleration, Turing, Cloud changes or other
 features into this port. Do not open an upstream PR before the user's device test.
 
+The current integration baseline is official 0.3.13, `8d10ecd9ecd9d4fcb03d9385f0b26bae61625e2d`.
+The earlier verified 0.3.6 IPA is a separate checkpoint, not evidence that 0.3.13
+builds. After an upstream upgrade, update the IPA version assertion and run the full
+normal pipeline for changed native inputs; never use the verifier-only donor mode.
+
 Follow [CONTRIBUTING.md](CONTRIBUTING.md): sign off commits (`git commit -s`), preserve
 all copyright/licence notices and Madeira's Converter Exception. Reused BCD Material
 retains its GPL-3.0-only and LICENSE-BCD.md terms; do not relabel it GPL-3.0-or-later.
