@@ -118,3 +118,24 @@ on the repaired source. Do not report completion or keep making speculative sour
 changes for this infrastructure error. Resume by inspecting current runs and retrying
 the existing failed plan job after runner availability returns. Later `[skip ci]`
 documentation commits do not change the build source `839e9fdae2c6ef4f6cf6e0e58551bf9d1e691f47`.
+
+### Run #3 — repaired macOS preflight confirmed; preserve successful plan
+
+[Run #3](https://github.com/sky9662/Madeira/actions/runs/51909114102), source
+`f1b71a47f7c86e505fdb8b053f5fe98b11d6ba27`, obtained a runner on attempt 9.
+Plan job 160531009667 passed every step at 2026-12-26 08:31 UTC: build/cache/native
+link checks, layout and SwiftUI canvas tests, compiled editor and real drag callbacks,
+missing-snap negative control, the repaired game-finger harness, IPA verifier fixtures,
+converter hashes, shell ordering and Steam recovery. The real checkout log confirms
+`GIT_CONFIG_COUNT: 1`. This confirms the Darwin import and mirror-default fixes.
+These are preflight results, not a real IPA build or device test.
+
+LLVM/FEX/i386 then hit the same zero-step runner admission error. Retrying only the
+FEX job created synthetic carried-forward i386/LLVM jobs with no annotations and
+completed_at earlier than started_at. Inspect their original attempt-9 checks
+(160531970820 and 160531970895), which contain the exact admission failure; do not
+misclassify synthetic copies as new compiler failures or blindly retry real failures.
+Use rerun-failed-jobs for the verified failed set, preserving the successful plan,
+instead of retrying only one independent prerequisite or restarting the whole run.
+Attempt 11 was requested this way. Monitoring continues; native build and actual
+IPA packaging remain pending until real logs/artifacts prove them.
