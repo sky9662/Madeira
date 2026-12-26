@@ -87,3 +87,15 @@ Use the variable's explicit value with a default of string `1`
 (`vars.MADEIRA_RPMALLOC_MIRROR || '1'`) instead of the inherited equality ternary.
 Keep explicit string `0` as the documented opt-out and preserve both rewrite URLs
 and every source pin. Verify the effective value in the next runner's checkout log.
+
+### Run #2 attempt 1 — hosted runner admission failure
+
+[Run #2](https://github.com/sky9662/Madeira/actions/runs/51899649251), source
+`839e9fdae2c6ef4f6cf6e0e58551bf9d1e691f47`, ended before executing any step.
+The plan check annotation says `The job was not acquired by Runner of type hosted
+even after multiple attempts`. The job-log endpoint returns BlobNotFound; all
+dependent native jobs were skipped. This is runner admission, not evidence of a
+compiler/test regression. After confirming no active run, retry the cancelled plan
+job and its dependents at the same SHA; do not change source pins or relax tests.
+A documentation-only `[skip ci]` commit may record this while preserving that exact
+build source. No IPA or device validation yet.
