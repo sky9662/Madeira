@@ -99,3 +99,8 @@ compiler/test regression. After confirming no active run, retry the cancelled pl
 job and its dependents at the same SHA; do not change source pins or relax tests.
 A documentation-only `[skip ci]` commit may record this while preserving that exact
 build source. No IPA or device validation yet.
+
+Attempt 2 ended 2026-12-26 05:27:53 UTC with the identical runner-admission
+annotation (plan job 160465463430). Still no executed steps or logs. A further
+same-source retry was requested; neither this infrastructure retry nor the earlier
+Linux results establish that the Darwin fix or full IPA has passed.
