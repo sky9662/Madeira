@@ -104,3 +104,7 @@ Attempt 2 ended 2026-12-26 05:27:53 UTC with the identical runner-admission
 annotation (plan job 160465463430). Still no executed steps or logs. A further
 same-source retry was requested; neither this infrastructure retry nor the earlier
 Linux results establish that the Darwin fix or full IPA has passed.
+
+Attempt 3 ended 2026-12-26 05:44:25 UTC with the same exact annotation (plan job
+160471007202), again without executing a step. The same source is being retried;
+do not infer a source failure from these three runner-admission failures.
