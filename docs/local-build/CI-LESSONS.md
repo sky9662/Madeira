@@ -108,3 +108,13 @@ Linux results establish that the Darwin fix or full IPA has passed.
 Attempt 3 ended 2026-12-26 05:44:25 UTC with the same exact annotation (plan job
 160471007202), again without executing a step. The same source is being retried;
 do not infer a source failure from these three runner-admission failures.
+
+Attempt 4 also ended with the identical runner-admission annotation (plan job
+160476488033), without executing a step. All four attempts are the same source
+SHA, not four code changes. There is no IPA artifact. Current delivery is blocked
+by hosted runner allocation; the CoreGraphics repair, effective rpmalloc default,
+native builds, actual IPA verifier and physical device behavior remain unverified
+on the repaired source. Do not report completion or keep making speculative source
+changes for this infrastructure error. Resume by inspecting current runs and retrying
+the existing failed plan job after runner availability returns. Later `[skip ci]`
+documentation commits do not change the build source `839e9fdae2c6ef4f6cf6e0e58551bf9d1e691f47`.
