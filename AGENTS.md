@@ -6,7 +6,9 @@ applicable lessons from sky9662/bcd-games Run #66, source
 `2fa14a0b1fcdd983f51897ff425e5f2c2ecdf917`. Read those documents again when upgrading
 upstream. Update the failure ledger after each new failure or confirmed fix.
 
-Work on `feature/controller-editor-enhancements`. Keep `main` identical to official
+The selection/gesture port lives on `feature/controller-editor-enhancements`.
+Keep opposite-side panel placement on `feature/controller-editor-panel-placement`
+as a separate, stacked PR until the first feature is merged. Keep `main` identical to official
 willfaust/Madeira; never add feature or CI commits to it. The old BCD repository is
 read-only reference. Do not mix touch acceleration, Turing, Cloud changes or other
 features into this port. Do not open an upstream PR before the user's device test.

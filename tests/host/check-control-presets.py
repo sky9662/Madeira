@@ -228,9 +228,9 @@ canvas = function(content, 'private func editorCanvas(')
 zones_src = (app / 'GestureZones.swift').read_text()
 panel_geometry = ('enum MappingPanel {\n    static let higEnabled = true\n    struct Placement { var center: CGPoint; var size: CGSize }\n'
                   + function(content, 'static func frame(control: TouchControl, screen: CGSize) -> CGRect {') + '\n'
-                  + function(content, 'static func placement(control: TouchControl, screen: CGSize, radius r: CGFloat) -> Placement {')
+                  + function(content, 'static func placement(control: TouchControl, screen: CGSize) -> Placement {')
                   + '\n}\nenum GroupMappingPanel {\n'
-                  + function(content[content.index('struct GroupMappingPanel: View'):], 'static func frame(screen: CGSize) -> CGRect {')
+                  + function(content[content.index('struct GroupMappingPanel: View'):], 'static func frame(screen: CGSize, controls: [TouchControl], editor: TouchControlEditState,')
                   + '\n}\nenum GestureZonePanel {\n'
                   + function(zones_src, 'private static func centerX(zone: GestureZone, screen: CGSize) -> CGFloat {') + '\n'
                   + function(zones_src, 'static func column(zone: GestureZone, screen: CGSize) -> CGRect {') + '\n}\n')
@@ -277,6 +277,57 @@ dismissPanel(editor, editorZones)
 require(editor.selected == nil && editorZones.selected == nil && editor.editing,
         "an outside tap dismisses either panel and keeps edit mode")
 require(editor.controls == beforeDismiss, "dismissing the panel preserves control edits")
+
+let panelScreens = [CGSize(width: 568, height: 320), CGSize(width: 800, height: 400),
+                    CGSize(width: 926, height: 428), CGSize(width: 1024, height: 768),
+                    CGSize(width: 393, height: 852), CGSize(width: 40, height: 40), .zero]
+for screen in panelScreens {
+    let left = ControlEditorPanelLayout.single(screen: screen, controlX: screen.width * 0.2, height: 300)
+    let right = ControlEditorPanelLayout.single(screen: screen, controlX: screen.width * 0.8, height: 300)
+    require(left.minX >= screen.width / 2 && right.maxX <= screen.width / 2,
+            "single panel stays on the opposite half: \(screen)")
+    require(left.minY >= 0 && left.maxY <= screen.height && right.minX >= 0 && left.maxX <= screen.width,
+            "fixed panel fits the available screen: \(screen)")
+    require(left == ControlEditorPanelLayout.single(screen: screen, controlX: screen.width * 0.49, height: 300),
+            "movement within one half does not move the panel: \(screen)")
+}
+let panelScreen = CGSize(width: 800, height: 400)
+let justLeft = ControlEditorPanelLayout.single(screen: panelScreen, controlX: 399.9, height: 300)
+let justRight = ControlEditorPanelLayout.single(screen: panelScreen, controlX: 400, height: 300)
+require(justLeft.minX > justRight.maxX && justLeft.minY == justRight.minY && justLeft.size == justRight.size,
+        "crossing the midpoint changes only the fixed side")
+let topLeft = CGRect(x: 20, y: 90, width: 70, height: 60)
+let topRight = CGRect(x: 700, y: 90, width: 70, height: 60)
+let bottomLeft = CGRect(x: 20, y: 300, width: 70, height: 60)
+let bottomRight = CGRect(x: 700, y: 300, width: 70, height: 60)
+let openBottom = ControlEditorPanelLayout.group(screen: panelScreen, controls: [topLeft, topRight], dragged: nil)
+require(openBottom.minY > topLeft.maxY && openBottom.intersection(topRight).isNull,
+        "a group spanning both sides uses a clear fixed corner")
+let clearLeft = ControlEditorPanelLayout.group(screen: panelScreen,
+    controls: [bottomLeft, topRight, bottomRight], dragged: nil)
+require(clearLeft.maxX <= 400 && clearLeft.maxY < bottomLeft.minY,
+        "group placement compares both sides when one side is obstructed")
+let draggedLeft = ControlEditorPanelLayout.group(screen: panelScreen,
+    controls: [bottomLeft, topRight, bottomRight], dragged: bottomLeft)
+require(draggedLeft.minX >= 400, "a dragged group member keeps the panel on its opposite half")
+let draggedRight = ControlEditorPanelLayout.group(screen: panelScreen,
+    controls: [bottomLeft, topRight, bottomRight], dragged: topRight)
+require(draggedRight.maxX <= 400, "dragging across the midpoint switches the group panel's side")
+let sameSide = ControlEditorPanelLayout.group(screen: panelScreen, controls: [topRight, bottomRight], dragged: nil)
+require(sameSide.minX == 8 && sameSide.minY == 78, "a group on one half uses a stationary opposite panel")
+var tracking = TouchControlEditState()
+tracking.beginDrag(first.id, controls: [first, second])
+require(tracking.draggedControlID == first.id, "placement can observe the drag without owning gesture state")
+tracking.endDrag(first.id, moved: true, controls: [first, second])
+require(tracking.draggedControlID == nil, "the placement focus ends with the actual drag")
+tracking.setPanelResizing(true, controls: [first, second])
+tracking.setPanelResizing(true, controls: resized)
+require(tracking.panelResizeControls == [first, second], "slider tracking retains its original placement geometry")
+tracking.setPanelResizing(false, controls: resized)
+require(tracking.panelResizeControls == nil, "ending a slider releases its placement geometry")
+tracking.setPanelResizing(true, controls: [first, second])
+tracking.cancelGestures()
+require(tracking.panelResizeControls == nil, "interruption releases the panel placement snapshot")
 #if canImport(SwiftUI)
 typealias TouchControlsModel = EditorControls
 typealias GestureZonesModel = EditorZones
@@ -318,6 +369,26 @@ require(!editorCanvas(canvasScreen, top: 0).contains(CGPoint(x: panelFrame.minX 
 require(editorCanvas(canvasScreen, top: 0).contains(CGPoint(x: 790, y: 390)), "outside the panel still dismisses")
 editor.selected = nil
 require(editorCanvas(canvasScreen, top: 0).contains(CGPoint(x: panelFrame.midX, y: panelFrame.midY)), "a closed panel does not block dismissal")
+var groupLeft = TouchControl(), groupRight = TouchControl()
+groupLeft.nx = 0.15; groupLeft.ny = 0.35
+groupRight.nx = 0.85; groupRight.ny = 0.625
+editor.controls = [groupLeft, groupRight]
+editor.editor.select([groupLeft.id, groupRight.id], controls: editor.controls)
+let groupFrame = GroupMappingPanel.frame(screen: canvasScreen, controls: editor.controls,
+    editor: editor.editor, sizeScale: editor.sizeScale)
+require(!editorCanvas(canvasScreen, top: 0).contains(CGPoint(x: groupFrame.midX, y: groupFrame.midY)),
+        "the group panel and canvas use the same corner")
+editor.editor.setPanelResizing(true, controls: editor.controls)
+editor.controls[0].scale = 3; editor.controls[1].scale = 3
+require(GroupMappingPanel.frame(screen: canvasScreen, controls: editor.controls,
+    editor: editor.editor, sizeScale: editor.sizeScale) == groupFrame,
+        "the actual group panel stays fixed while its slider changes sizes")
+editor.editor.cancelGestures()
+require(GroupMappingPanel.frame(screen: canvasScreen, controls: editor.controls,
+    editor: editor.editor, sizeScale: editor.sizeScale) != groupFrame,
+        "after tracking ends the enlarged buttons can choose a clearer corner")
+editor.editor.select([], controls: editor.controls)
+editor.controls = []
 var panelZone = GestureZone(); panelZone.x = 0.0; panelZone.w = 0.2
 editorZones.zones = [panelZone]; editorZones.selected = panelZone.id
 let column = GestureZonePanel.column(zone: panelZone, screen: canvasScreen)
@@ -335,7 +406,7 @@ with tempfile.TemporaryDirectory(prefix='madeira-presets-') as tmp:
     # 0.2.101: stick-threshold's switch lives on the UIKit zone view, which the host does not compile
     header += 'enum GestureZoneView { static var thresholdEnabled: Bool { true } }\n'
     src.write_text(header + actions + pure_touch + pure + (app / 'TouchControlEditing.swift').read_text() + tests)
-    subprocess.run([os.environ.get('SWIFTC', 'swiftc'), str(src), '-o', str(exe)], check=True)
+    subprocess.run([os.environ.get('SWIFTC', 'swiftc'), str(app / 'ControlEditorPanelLayout.swift'), str(src), '-o', str(exe)], check=True)
     subprocess.run([str(exe)], check=True)
 
 # ---------------------------------------------------------------- Part B
@@ -376,6 +447,9 @@ for name, body in (('MappingPanel', mapping_panel), ('GestureZonePanel', zone_pa
 assert 'Self.placement(control: control, screen: screen' in mapping_panel, 'the panel and the dismissal area share one placement'
 assert 'Self.centerX(zone: zone, screen: screen)' in zone_panel, 'the zone panel and its column share one position'
 assert 'editorPanelFrame' not in content, 'no measured panel frame in the model'
+assert 'resizeDiameter' not in mapping_panel, 'panel anchoring does not follow a resized button'
+project = (app.parent / 'Madeira.xcodeproj/project.pbxproj').read_text()
+assert project.count('ControlEditorPanelLayout.swift in Sources') == 2, 'fixed placement is compiled into the app'
 assert 'ControlPresetsModel.enabled && m.visible && !m.editing' in overlay, 'menu only while touch controls are shown'
 assert 'if m.editing && Self.editorDone {' in overlay and 'Text("Done")' in overlay
 assert 'TouchControlsOverlay.showsLayoutMenu(self) ? 3 : 2' in model, 'the menu button is hit-testable'
