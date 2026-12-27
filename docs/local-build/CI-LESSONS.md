@@ -328,3 +328,32 @@ the COFF and debug-directory TimeDateStamp fields (offsets 128 and 30556); every
 other byte is identical. No executable was extracted, modified or run during the
 comparison. This is useful false-positive review evidence, not a malware clearance.
 Do not infer that the warning is harmless or bypass it from this result alone.
+
+### Physical follow-up — group slider release left stale placement
+
+The user reported resolving the Windows block. A fresh backup preceded an
+iLoader reinstall; at 2026-12-27 17:21 UTC, InstallationProxy confirmed source
+a019671 on the USB iPhone 13 Pro Max, iOS 27.2.1. Four root JSON hashes were
+unchanged after upgrade. Direct-on-button single pinch changed 149% to 224%;
+group pinch changed approximately 225% to 169%. Continuous single dragging across
+the midpoint switched panel sides while retaining selection, size and Mouse tab.
+Cross-half group dragging placed the panel opposite the active right member in
+the clear lower-left corner; release returned to an unoccluded upper corner.
+
+A real device regression appeared during group slider resizing: placement stayed
+fixed during 169% to 263% tracking, as intended, but remained at the old upper-right
+corner after release and a settled screenshot. Clearing/reselecting the same two
+unchanged controls chose the clear lower-right corner. The placement snapshot had
+not been released; a missing Slider ending callback is the working diagnosis.
+Do not mark the release/reposition requirement passed based on the pure geometry
+test or the successful build.
+
+Add a simultaneous zero-distance drag GestureState to the group Slider and invoke
+the same tracking callback when that state resets, including cancellation. Retain
+the Slider callback for normal tracking. Compile the actual production callback
+in the host harness, simulate an absent Slider ending callback, assert snapshot
+release without losing selection and exercise repeated release. A negative control
+that omits release must fail the actual corner-change fixture. The added recognizer
+still requires real-device proof that it preserves Slider input and updates the
+corner on release. Keep this repair on the separate panel branch. Native/app
+source changed: use the normal workflow and matching caches, not donor recovery.

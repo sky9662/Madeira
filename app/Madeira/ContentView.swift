@@ -6420,6 +6420,11 @@ extension ControlAction {
 struct GroupMappingPanel: View {
     let screen: CGSize
     @ObservedObject private var m = TouchControlsModel.shared
+    @GestureState private var resizing = false
+
+    private func sliderTrackingChanged(_ tracking: Bool) {
+        m.editor.setPanelResizing(tracking, controls: m.controls)
+    }
 
     static func frame(screen: CGSize, controls: [TouchControl], editor: TouchControlEditState,
                       sizeScale: Double) -> CGRect {
@@ -6439,7 +6444,12 @@ struct GroupMappingPanel: View {
             HStack(spacing: 8) {
                 Text("Size").font(.subheadline)
                 Slider(value: Binding(get: { average }, set: { m.resizeSelection(to: $0) }), in: 0.5...3,
-                       onEditingChanged: { m.editor.setPanelResizing($0, controls: m.controls) })
+                       onEditingChanged: sliderTrackingChanged)
+                    // Slider may omit its ending callback when tracking is cancelled.
+                    // GestureState also resets on cancellation, releasing the frozen geometry.
+                    .simultaneousGesture(DragGesture(minimumDistance: 0)
+                        .updating($resizing) { _, on, _ in on = true })
+                    .onChange(of: resizing) { _, on in sliderTrackingChanged(on) }
                     .disabled(chosen.isEmpty)
                     .accessibilityLabel("Selected controls size")
                 Text("\(Int((average * 100).rounded()))%")

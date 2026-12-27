@@ -23,12 +23,16 @@ expiry and evidence are in the runbook/lessons. Preserve the successful payload;
 documentation updates alone must not trigger another build.
 The combined panel/gesture build is now verified by Run #10 (52073139550), source
 `a0196718de93c73672338dc385526d3394f8db66`, artifact 17986905656. Its IPA retains
-the official bundle ID. New-source device testing is blocked at iLoader extraction:
+the official bundle ID. Its first iLoader extraction was blocked when
 Windows reported error 225 for Wine's `i386-windows/dxdiag.exe`. Record the actual
 security detection and ask the user to review it; do not disable protection,
 restore quarantined files, strip runtime files or silently use the older IPA.
-Resume installation only after the user has resolved the block. Old-source device
-results do not validate the new panel or direct-on-button pinch fix.
+The user resolved the block and iLoader successfully installed a019671; installed
+source and unchanged layout hashes were verified. Direct-on-button single/group
+pinch and continuous single-panel midpoint crossing passed device observation.
+Device testing exposed a stale group-panel resize snapshot after slider release;
+the GestureState cleanup repair needs a fresh normal IPA and physical validation.
+Old-source device results do not validate later repairs.
 
 Follow [CONTRIBUTING.md](CONTRIBUTING.md): sign off commits (`git commit -s`), preserve
 all copyright/licence notices and Madeira's Converter Exception. Reused BCD Material

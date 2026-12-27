@@ -236,6 +236,12 @@ panel_geometry = ('enum GestureZonePanel {\n'
 group_geometry = ('enum GroupMappingPanel {\n'
                   + function(content[content.index('struct GroupMappingPanel: View'):], 'static func frame(screen: CGSize, controls: [TouchControl], editor: TouchControlEditState,')
                   + '\n}\n')
+group_panel = function(content, 'struct GroupMappingPanel: View {')
+tracking_callback = function(group_panel, 'private func sliderTrackingChanged(_ tracking: Bool)')
+assert '@GestureState private var resizing = false' in group_panel
+assert '.updating($resizing) { _, on, _ in on = true }' in group_panel
+assert '.onChange(of: resizing) { _, on in sliderTrackingChanged(on) }' in group_panel
+assert 'onEditingChanged: sliderTrackingChanged' in group_panel
 editor_tests = r'''
 final class EditorControls {
     static let shared = EditorControls()
@@ -343,19 +349,31 @@ var groupLeft = TouchControl(), groupRight = TouchControl()
 groupLeft.nx = 0.15; groupLeft.ny = 0.625
 groupRight.nx = 0.85; groupRight.ny = 0.35
 let groupEditor = EditorControls()
+func sliderTrackingChanged(_ tracking: Bool) {
+    let m = groupEditor
+''' + tracking_callback.split('{', 1)[1][:-1] + r'''
+}
 groupEditor.controls = [groupLeft, groupRight]
 groupEditor.editor.select([groupLeft.id, groupRight.id], controls: groupEditor.controls)
 let groupFrame = GroupMappingPanel.frame(screen: panelScreen, controls: groupEditor.controls,
     editor: groupEditor.editor, sizeScale: groupEditor.sizeScale)
-groupEditor.editor.setPanelResizing(true, controls: groupEditor.controls)
+sliderTrackingChanged(true)
 groupEditor.controls[0].scale = 3; groupEditor.controls[1].scale = 3
 require(GroupMappingPanel.frame(screen: panelScreen, controls: groupEditor.controls,
     editor: groupEditor.editor, sizeScale: groupEditor.sizeScale) == groupFrame,
         "the actual group panel stays fixed while its slider changes sizes")
-groupEditor.editor.cancelGestures()
+// A cancelled Slider can omit onEditingChanged(false). Exercise the production
+// callback invoked by the GestureState reset, without resetting the selection.
+sliderTrackingChanged(false)
 require(GroupMappingPanel.frame(screen: panelScreen, controls: groupEditor.controls,
     editor: groupEditor.editor, sizeScale: groupEditor.sizeScale) != groupFrame,
-        "after tracking ends the enlarged buttons can choose a clearer corner")
+        "gesture reset releases slider placement even without Slider's ending callback")
+require(groupEditor.editor.selection == [groupLeft.id, groupRight.id],
+        "slider cancellation keeps the edited group selected")
+sliderTrackingChanged(true)
+sliderTrackingChanged(false)
+require(groupEditor.editor.panelResizeControls == nil,
+        "normal and repeated slider releases are safe")
 groupEditor.editor.beginDrag(groupLeft.id, controls: groupEditor.controls)
 require(GroupMappingPanel.frame(screen: panelScreen, controls: groupEditor.controls,
     editor: groupEditor.editor, sizeScale: groupEditor.sizeScale).minX >= 400,
@@ -433,6 +451,19 @@ with tempfile.TemporaryDirectory(prefix='madeira-presets-') as tmp:
     src.write_text(header + actions + pure_touch + pure + (app / 'TouchControlEditing.swift').read_text() + tests)
     subprocess.run([os.environ.get('SWIFTC', 'swiftc'), str(app / 'ControlEditorPanelLayout.swift'), str(src), '-o', str(exe)], check=True)
     subprocess.run([str(exe)], check=True)
+    # Prove that the real callback fixture detects a missing release, rather than
+    # passing because the same corner happens to remain appropriate after resize.
+    callback = 'm.editor.setPanelResizing(tracking, controls: m.controls)'
+    original = src.read_text()
+    assert original.count(callback) == 1
+    src.write_text(original.replace(callback,
+        'if tracking { m.editor.setPanelResizing(true, controls: m.controls) }'))
+    subprocess.run([os.environ.get('SWIFTC', 'swiftc'), str(app / 'ControlEditorPanelLayout.swift'), str(src), '-o', str(exe)], check=True)
+    missing_release = subprocess.run([str(exe)], capture_output=True, text=True)
+    assert missing_release.returncode != 0 and (
+        "FAIL: gesture reset releases slider placement even without Slider's ending callback"
+        in missing_release.stdout), 'the missing-release negative control must reject stale placement'
+    print('PASS: missing slider-release negative control')
 
 # ---------------------------------------------------------------- Part B
 gamepad = (app / 'GamepadInput.swift').read_text()

@@ -127,8 +127,11 @@ passed. Later documentation commits are not the build source.
 The first iLoader import was blocked by Windows error 225 for the bundled Wine
 `i386-windows/dxdiag.exe`. Preserve this payload and ask the user to review the
 security detection; do not disable protection or alter runtime contents to get
-past extraction. Installation and new-source physical tests remain pending. The
-existing Run #6 phone tests cannot prove the new panel/gesture behavior. iLoader's
+past extraction. The user subsequently resolved the block; iLoader installed
+a019671 and read-only checks confirmed the exact source and unchanged layouts.
+Single/group direct-button pinch and single-panel crossing were observed on that
+source. Group-slider release exposed stale placement and requires a repaired IPA;
+see CI-LESSONS.md. Existing Run #6 phone tests cannot prove later repairs. iLoader's
 same-account signing appends the existing team suffix; do not invent a fork ID.
 
 ## Verifier-only repair using completed native components
