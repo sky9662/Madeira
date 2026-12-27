@@ -318,3 +318,13 @@ App ID or substitute the old IPA. The user must review the detection and resolve
 the block before another iLoader attempt; retain the exact error and known-good
 artifact. Read-only post-attempt checks should establish the installed source and
 preservation of the test layout before resuming.
+
+Read-only follow-up identified Defender ThreatID 2147726362, named
+`Trojan:Win32/Cloxer`; its records reported DidThreatExecute=false and IsActive=false.
+The detected new-IPA member SHA256 is
+`524fa99afc76d561a52beee3935477f4a75fe01184e16cfe53f9738ab1bbe442` (94208 bytes).
+An in-memory PE comparison with Run #6 found only four changed bytes, entirely in
+the COFF and debug-directory TimeDateStamp fields (offsets 128 and 30556); every
+other byte is identical. No executable was extracted, modified or run during the
+comparison. This is useful false-positive review evidence, not a malware clearance.
+Do not infer that the warning is harmless or bypass it from this result alone.
