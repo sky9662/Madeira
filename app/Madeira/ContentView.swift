@@ -6051,7 +6051,8 @@ struct TouchControlsOverlay: View {
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
             .contentShape(Rectangle())
-            .gesture(scalePinch, including: m.editing ? .all : .subviews)
+            // A button's zero-distance drag must not prevent two fingers from pinching it.
+            .simultaneousGesture(scalePinch, including: m.editing ? .all : .subviews)
             // (hunt-game-fingers) A cancelled pinch has no onEnded; its @GestureState goes back all the same.
             .onChange(of: pinching) { _, on in
                 if on { marquee = nil; selectionWasPinched = true }

@@ -192,6 +192,7 @@ assert 'snapToGrid' not in content, 'snap is always on; no switch'
 assert '.gesture(emptySpaceSelection(geo.size))' in overlay
 assert 'GroupMappingPanel(screen: geo.size)' in overlay and 'm.editor.pinch(Double(v)' in overlay
 assert '.updating($pinching)' in overlay and '.onChange(of: pinching)' in overlay
+assert '.simultaneousGesture(scalePinch, including: m.editing ? .all : .subviews)' in overlay, 'pinch must coexist with button drags'
 assert 'willResignActiveNotification' in overlay and 'm.editor.cancelGestures()' in overlay
 assert '.updating($editorDragging)' in button and '.onChange(of: editorDragging)' in button
 assert 'm.editor.beginDrag(control.id' in button and 'm.editor.drag(control.id' in button

@@ -238,3 +238,24 @@ An independent download confirmed the outer ZIP digest and the IPA's exact
 bytes/source/identity/version/CRC/loaded editor code/hash locally before delivery.
 Later documentation-only commits are not the IPA source and do
 not require another build. iPhone validation remains pending; no official PR.
+
+### iPhone gesture follow-up (2026-12-27)
+
+The user authorized iLoader installation and USB device testing. The verified Run #6
+IPA was installed on an iPhone 13 Pro Max running iOS 27.2.1. A copied Xbox layout,
+not the built-in or an existing user's layout, was used for editor tests. Single
+movement, marquee selection, common group movement, group pinch and group slider
+changes were observed. Single-selection pinch from empty canvas changed 224% to
+300%; two contacts starting on the button instead moved it without scaling.
+The zero-distance child drag winning recognition is the working diagnosis. Replace
+the overlay's exclusive gesture modifier with simultaneousGesture so its pinch can
+coexist with button drags. Existing compiled hand-off/cancellation tests remain;
+host structural wiring assertions cannot establish UIKit gesture recognition.
+Require a new IPA and direct-on-button single/group pinch tests before calling the
+device regression fixed. Small injected taps also need further investigation;
+do not report ignored synthetic taps as a passing device test or assume an app bug.
+
+The first panel-placement Run #7 (52070309261, b374f87) was deliberately cancelled
+while its plan job was queued, before this gesture fix was integrated. It is an
+obsolete source checkpoint, not a compiler/test failure. Do not retry it or reuse
+verifier-only recovery for changed app code. Build the combined source normally.
