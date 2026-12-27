@@ -20,7 +20,15 @@ normal pipeline for changed native inputs; never use the verifier-only donor mod
 0.3.13 is now verified by Run #6 (52008818460), build source
 `7637811d89ace9783070ac263047138d3ed88b91`, artifact 17957763843. Exact hashes,
 expiry and evidence are in the runbook/lessons. Preserve the successful payload;
-documentation updates alone must not trigger another build. Device tests are pending.
+documentation updates alone must not trigger another build.
+The combined panel/gesture build is now verified by Run #10 (52073139550), source
+`a0196718de93c73672338dc385526d3394f8db66`, artifact 17986905656. Its IPA retains
+the official bundle ID. New-source device testing is blocked at iLoader extraction:
+Windows reported error 225 for Wine's `i386-windows/dxdiag.exe`. Record the actual
+security detection and ask the user to review it; do not disable protection,
+restore quarantined files, strip runtime files or silently use the older IPA.
+Resume installation only after the user has resolved the block. Old-source device
+results do not validate the new panel or direct-on-button pinch fix.
 
 Follow [CONTRIBUTING.md](CONTRIBUTING.md): sign off commits (`git commit -s`), preserve
 all copyright/licence notices and Madeira's Converter Exception. Reused BCD Material

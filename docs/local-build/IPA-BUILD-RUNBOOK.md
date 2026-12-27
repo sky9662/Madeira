@@ -112,6 +112,25 @@ Expires 2027-01-26 05:49:17 UTC. IPA SHA256:
 Both original runtime verification and actual editor verification passed. This
 supersedes the 0.3.6 checkpoint for delivery; it does not certify physical use.
 
+### Verified panel follow-up
+
+The combined panel-placement and direct-on-button gesture source is
+`a0196718de93c73672338dc385526d3394f8db66`, verified by
+[Run #10](https://github.com/sky9662/Madeira/actions/runs/52073139550), attempt 27.
+[Download artifact 17986905656](https://github.com/sky9662/Madeira/actions/runs/52073139550/artifacts/17986905656)
+before 2027-01-26 16:15:28 UTC. The IPA remains `com.willfaust.madeora`, 0.3.13,
+288354348 bytes, SHA256
+`119453f53edf6a226c23c4e6730af9282b3edda80917629fbaae490eba81852c`.
+Both runtime verification and independently downloaded editor/panel verification
+passed. Later documentation commits are not the build source.
+
+The first iLoader import was blocked by Windows error 225 for the bundled Wine
+`i386-windows/dxdiag.exe`. Preserve this payload and ask the user to review the
+security detection; do not disable protection or alter runtime contents to get
+past extraction. Installation and new-source physical tests remain pending. The
+existing Run #6 phone tests cannot prove the new panel/gesture behavior. iLoader's
+same-account signing appends the existing team suffix; do not invent a fork ID.
+
 ## Verifier-only repair using completed native components
 
 If the app compiled and only packaging verification needs repair, dispatch Build IPA

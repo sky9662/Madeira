@@ -287,3 +287,34 @@ host harness; only real SwiftUI Path hit tests belong under canImport(SwiftUI).
 The old Linux guard had hidden the single-panel call site. Keep the macOS canvas
 tests and all existing assertions. A subsequent full normal build must prove this
 repair before device testing the new panel; do not rerun the failed source as-is.
+
+### Run #10 — verified panel/gesture payload; local installation blocked
+
+[Run #10](https://github.com/sky9662/Madeira/actions/runs/52073139550), source
+`a0196718de93c73672338dc385526d3394f8db66`, succeeded on attempt 27 on
+2026-12-27 at 16:16 UTC. The macOS plan passed the production single/group panel
+functions, real SwiftUI canvas, gesture callbacks and missing-snap negative control.
+LLVM, FEX, i386 and all seven runtime components passed, followed by app job
+161198377438. The intervening retries were zero-step hosted-runner admission;
+no SDK/pin changes, donor override or weakened checks were used.
+
+[Artifact 17986905656](https://github.com/sky9662/Madeira/actions/runs/52073139550/artifacts/17986905656)
+expires 2027-01-26 16:15:28 UTC. Its outer ZIP SHA256 is
+`986dee6b36a88ec2ceb1ff33002c602583505f518518b7b169844f4dadcf9a91`.
+Independent local verification passed ZIP CRC, exact source, official identity,
+0.3.13 version, runtime payload, licences and actual ARM64 linked editor code in
+Madeira.debug.dylib, including ControlEditorPanelLayout. IPA: 288354348 bytes,
+SHA256 `119453f53edf6a226c23c4e6730af9282b3edda80917629fbaae490eba81852c`.
+Documentation-only follow-ups do not require rebuilding these unchanged inputs.
+
+After a fresh read-only device-data backup, the user-authorized iLoader 2.4.5
+import of this exact IPA failed during extraction. The actual UI error was:
+`i386-windows/dxdiag.exe: Operation did not complete successfully because the file
+contains a virus or potentially unwanted software. (os error 225)`.
+This is a local Windows security block, not a GitHub compiler or IPA-verifier
+failure. No new-source device pass can be claimed. Do not retry blindly, disable
+security, restore quarantined files, remove required Wine executables, change the
+App ID or substitute the old IPA. The user must review the detection and resolve
+the block before another iLoader attempt; retain the exact error and known-good
+artifact. Read-only post-attempt checks should establish the installed source and
+preservation of the test layout before resuming.
