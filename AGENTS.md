@@ -15,6 +15,10 @@ The current integration baseline is official 0.3.13, `8d10ecd9ecd9d4fcb03d9385f0
 The earlier verified 0.3.6 IPA is a separate checkpoint, not evidence that 0.3.13
 builds. After an upstream upgrade, update the IPA version assertion and run the full
 normal pipeline for changed native inputs; never use the verifier-only donor mode.
+0.3.13 is now verified by Run #6 (52008818460), build source
+`7637811d89ace9783070ac263047138d3ed88b91`, artifact 17957763843. Exact hashes,
+expiry and evidence are in the runbook/lessons. Preserve the successful payload;
+documentation updates alone must not trigger another build. Device tests are pending.
 
 Follow [CONTRIBUTING.md](CONTRIBUTING.md): sign off commits (`git commit -s`), preserve
 all copyright/licence notices and Madeira's Converter Exception. Reused BCD Material

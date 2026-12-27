@@ -207,3 +207,34 @@ cancellation callbacks, Debug IPA verifier positive/negative controls, native do
 guard, cache/build-input checks and all 4120 component invalidation cases. The
 tracked converter hash/header manifest and packaging shell syntax also passed.
 The Darwin SwiftUI canvas and real upgraded native/IPA build still require CI.
+
+### Run #6 — actual 0.3.13 integration delivery
+
+[Run #6](https://github.com/sky9662/Madeira/actions/runs/52008818460), source
+`7637811d89ace9783070ac263047138d3ed88b91`, completed successfully on attempt 27
+at 2026-12-27 05:50 UTC. Plan job 160828880706 on attempt 5 passed all macOS
+preflights, including actual SwiftUI canvas hit tests, compiled controller editing,
+missing-snap negative control, upgraded touch-cursor cancellation and IPA fixtures.
+The checkout log confirms `GIT_CONFIG_COUNT: 1`. LLVM, FEX, i386 and all seven
+runtime component jobs passed for this run's own upgraded source. Existing matching
+caches were used by the normal build; no 0.3.6 donor override was used.
+
+The remaining failures were hosted-runner admission with zero executed steps,
+not compiler errors. A background watcher retried only after checking the exact
+admission annotation and no competing feature run. It preserved successful jobs.
+App first obtained a runner on attempt 27 (job 160975618068); it reported
+`BUILD SUCCEEDED` at 05:47:56 UTC, passed runtime component/ZIP/TLS/JIT checks,
+then both actual editor IPA verifications. No upstream source/pins/SDK downgrade
+or test relaxation was needed for runner allocation.
+
+[Madeira-ipa artifact 17957763843](https://github.com/sky9662/Madeira/actions/runs/52008818460/artifacts/17957763843)
+is retained until 2027-01-26 05:49:17 UTC. Outer artifact ZIP SHA256:
+`746a819315756c03b9ada15bd6f7679760cae6ae9865ae45c1a7eff90dd138db`.
+Actual IPA: 288352295 bytes, bundle `com.willfaust.madeora`, version 0.3.13,
+build source `7637811d89ace9783070ac263047138d3ed88b91`, editor code in the
+directly loaded ARM64 `Madeira.debug.dylib`. IPA SHA256:
+`37cef02ae966979411f182bd7dcf49bbfb7394821e810d9ae3cf455a71096e49`.
+An independent download confirmed the outer ZIP digest and the IPA's exact
+bytes/source/identity/version/CRC/loaded editor code/hash locally before delivery.
+Later documentation-only commits are not the IPA source and do
+not require another build. iPhone validation remains pending; no official PR.

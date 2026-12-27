@@ -101,6 +101,17 @@ automatically resolve Cloud conflicts. Device tests must cover marquee in both
 directions, single/group movement, edge clamping, alignment, pinch/slider sizes,
 locks, rotation, interruption and save/reload. CI success is not device success.
 
+### Verified current delivery
+
+Official base: 0.3.13 `8d10ecd9ecd9d4fcb03d9385f0b26bae61625e2d`.
+Build source: `7637811d89ace9783070ac263047138d3ed88b91`.
+[Successful Run #6](https://github.com/sky9662/Madeira/actions/runs/52008818460),
+[download artifact 17957763843](https://github.com/sky9662/Madeira/actions/runs/52008818460/artifacts/17957763843).
+Expires 2027-01-26 05:49:17 UTC. IPA SHA256:
+`37cef02ae966979411f182bd7dcf49bbfb7394821e810d9ae3cf455a71096e49`.
+Both original runtime verification and actual editor verification passed. This
+supersedes the 0.3.6 checkpoint for delivery; it does not certify physical use.
+
 ## Verifier-only repair using completed native components
 
 If the app compiled and only packaging verification needs repair, dispatch Build IPA
