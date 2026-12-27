@@ -229,11 +229,12 @@ zones_src = (app / 'GestureZones.swift').read_text()
 panel_geometry = ('enum MappingPanel {\n    static let higEnabled = true\n    struct Placement { var center: CGPoint; var size: CGSize }\n'
                   + function(content, 'static func frame(control: TouchControl, screen: CGSize) -> CGRect {') + '\n'
                   + function(content, 'static func placement(control: TouchControl, screen: CGSize) -> Placement {')
-                  + '\n}\nenum GroupMappingPanel {\n'
-                  + function(content[content.index('struct GroupMappingPanel: View'):], 'static func frame(screen: CGSize, controls: [TouchControl], editor: TouchControlEditState,')
                   + '\n}\nenum GestureZonePanel {\n'
                   + function(zones_src, 'private static func centerX(zone: GestureZone, screen: CGSize) -> CGFloat {') + '\n'
                   + function(zones_src, 'static func column(zone: GestureZone, screen: CGSize) -> CGRect {') + '\n}\n')
+group_geometry = ('enum GroupMappingPanel {\n'
+                  + function(content[content.index('struct GroupMappingPanel: View'):], 'static func frame(screen: CGSize, controls: [TouchControl], editor: TouchControlEditState,')
+                  + '\n}\n')
 editor_tests = r'''
 final class EditorControls {
     static let shared = EditorControls()
@@ -328,6 +329,33 @@ require(tracking.panelResizeControls == nil, "ending a slider releases its place
 tracking.setPanelResizing(true, controls: [first, second])
 tracking.cancelGestures()
 require(tracking.panelResizeControls == nil, "interruption releases the panel placement snapshot")
+''' + group_geometry + r'''
+var groupLeft = TouchControl(), groupRight = TouchControl()
+groupLeft.nx = 0.15; groupLeft.ny = 0.625
+groupRight.nx = 0.85; groupRight.ny = 0.35
+let groupEditor = EditorControls()
+groupEditor.controls = [groupLeft, groupRight]
+groupEditor.editor.select([groupLeft.id, groupRight.id], controls: groupEditor.controls)
+let groupFrame = GroupMappingPanel.frame(screen: panelScreen, controls: groupEditor.controls,
+    editor: groupEditor.editor, sizeScale: groupEditor.sizeScale)
+groupEditor.editor.setPanelResizing(true, controls: groupEditor.controls)
+groupEditor.controls[0].scale = 3; groupEditor.controls[1].scale = 3
+require(GroupMappingPanel.frame(screen: panelScreen, controls: groupEditor.controls,
+    editor: groupEditor.editor, sizeScale: groupEditor.sizeScale) == groupFrame,
+        "the actual group panel stays fixed while its slider changes sizes")
+groupEditor.editor.cancelGestures()
+require(GroupMappingPanel.frame(screen: panelScreen, controls: groupEditor.controls,
+    editor: groupEditor.editor, sizeScale: groupEditor.sizeScale) != groupFrame,
+        "after tracking ends the enlarged buttons can choose a clearer corner")
+groupEditor.editor.beginDrag(groupLeft.id, controls: groupEditor.controls)
+require(GroupMappingPanel.frame(screen: panelScreen, controls: groupEditor.controls,
+    editor: groupEditor.editor, sizeScale: groupEditor.sizeScale).minX >= 400,
+        "the production panel reads the actively dragged group member")
+groupEditor.controls[0].nx = 0.6
+require(GroupMappingPanel.frame(screen: panelScreen, controls: groupEditor.controls,
+    editor: groupEditor.editor, sizeScale: groupEditor.sizeScale).maxX <= 400
+    && groupEditor.editor.selection == [groupLeft.id, groupRight.id],
+        "crossing the midpoint repositions the panel without replacing selection")
 #if canImport(SwiftUI)
 typealias TouchControlsModel = EditorControls
 typealias GestureZonesModel = EditorZones
@@ -369,24 +397,12 @@ require(!editorCanvas(canvasScreen, top: 0).contains(CGPoint(x: panelFrame.minX 
 require(editorCanvas(canvasScreen, top: 0).contains(CGPoint(x: 790, y: 390)), "outside the panel still dismisses")
 editor.selected = nil
 require(editorCanvas(canvasScreen, top: 0).contains(CGPoint(x: panelFrame.midX, y: panelFrame.midY)), "a closed panel does not block dismissal")
-var groupLeft = TouchControl(), groupRight = TouchControl()
-groupLeft.nx = 0.15; groupLeft.ny = 0.35
-groupRight.nx = 0.85; groupRight.ny = 0.625
 editor.controls = [groupLeft, groupRight]
 editor.editor.select([groupLeft.id, groupRight.id], controls: editor.controls)
-let groupFrame = GroupMappingPanel.frame(screen: canvasScreen, controls: editor.controls,
+let canvasGroupFrame = GroupMappingPanel.frame(screen: canvasScreen, controls: editor.controls,
     editor: editor.editor, sizeScale: editor.sizeScale)
-require(!editorCanvas(canvasScreen, top: 0).contains(CGPoint(x: groupFrame.midX, y: groupFrame.midY)),
+require(!editorCanvas(canvasScreen, top: 0).contains(CGPoint(x: canvasGroupFrame.midX, y: canvasGroupFrame.midY)),
         "the group panel and canvas use the same corner")
-editor.editor.setPanelResizing(true, controls: editor.controls)
-editor.controls[0].scale = 3; editor.controls[1].scale = 3
-require(GroupMappingPanel.frame(screen: canvasScreen, controls: editor.controls,
-    editor: editor.editor, sizeScale: editor.sizeScale) == groupFrame,
-        "the actual group panel stays fixed while its slider changes sizes")
-editor.editor.cancelGestures()
-require(GroupMappingPanel.frame(screen: canvasScreen, controls: editor.controls,
-    editor: editor.editor, sizeScale: editor.sizeScale) != groupFrame,
-        "after tracking ends the enlarged buttons can choose a clearer corner")
 editor.editor.select([], controls: editor.controls)
 editor.controls = []
 var panelZone = GestureZone(); panelZone.x = 0.0; panelZone.w = 0.2

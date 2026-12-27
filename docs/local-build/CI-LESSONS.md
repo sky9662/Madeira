@@ -259,3 +259,12 @@ The first panel-placement Run #7 (52070309261, b374f87) was deliberately cancell
 while its plan job was queued, before this gesture fix was integrated. It is an
 obsolete source checkpoint, not a compiler/test failure. Do not retry it or reuse
 verifier-only recovery for changed app code. Build the combined source normally.
+
+Panel follow-up preflight: the slider placement fixture initially chose the same
+corner before and after enlargement, so it did not establish that freezing geometry
+was necessary. Before a runner was allocated, Run #8 (52070645600, 9bcc9fa) was
+cancelled to correct that fixture. Extract the actual GroupMappingPanel.frame
+function outside the SwiftUI-only test section: its Foundation geometry now executes
+on Linux as well as macOS, including a fixture that genuinely changes corner without
+the resize snapshot. Keep actual SwiftUI canvas hit testing on macOS. Neither
+deliberately cancelled queued run is a compiler failure or a passing build.
