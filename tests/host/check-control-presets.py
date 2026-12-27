@@ -226,10 +226,11 @@ dismiss = function(content, 'private func dismissSelection()').split('{', 1)[1][
 sizes = '\n'.join(function(content, signature) for signature in ('static func diameter(', 'static func size('))
 canvas = function(content, 'private func editorCanvas(')
 zones_src = (app / 'GestureZones.swift').read_text()
-panel_geometry = ('enum MappingPanel {\n    static let higEnabled = true\n    struct Placement { var center: CGPoint; var size: CGSize }\n'
+single_geometry = ('enum MappingPanel {\n    static let higEnabled = true\n    struct Placement { var center: CGPoint; var size: CGSize }\n'
                   + function(content, 'static func frame(control: TouchControl, screen: CGSize) -> CGRect {') + '\n'
                   + function(content, 'static func placement(control: TouchControl, screen: CGSize) -> Placement {')
-                  + '\n}\nenum GestureZonePanel {\n'
+                  + '\n}\n')
+panel_geometry = ('enum GestureZonePanel {\n'
                   + function(zones_src, 'private static func centerX(zone: GestureZone, screen: CGSize) -> CGFloat {') + '\n'
                   + function(zones_src, 'static func column(zone: GestureZone, screen: CGSize) -> CGRect {') + '\n}\n')
 group_geometry = ('enum GroupMappingPanel {\n'
@@ -329,7 +330,15 @@ require(tracking.panelResizeControls == nil, "ending a slider releases its place
 tracking.setPanelResizing(true, controls: [first, second])
 tracking.cancelGestures()
 require(tracking.panelResizeControls == nil, "interruption releases the panel placement snapshot")
-''' + group_geometry + r'''
+''' + single_geometry + group_geometry + r'''
+var singleControl = TouchControl(); singleControl.nx = 0.2
+let singleFrame = MappingPanel.frame(control: singleControl, screen: panelScreen)
+require(singleFrame == ControlEditorPanelLayout.single(screen: panelScreen, controlX: 160, height: 300),
+        "the production single-panel frame calls the fixed placement")
+singleControl.nx = 0.8
+let oppositeFrame = MappingPanel.frame(control: singleControl, screen: panelScreen)
+require(oppositeFrame.maxX <= 400 && oppositeFrame.size == singleFrame.size,
+        "the production single-panel frame follows a midpoint crossing")
 var groupLeft = TouchControl(), groupRight = TouchControl()
 groupLeft.nx = 0.15; groupLeft.ny = 0.625
 groupRight.nx = 0.85; groupRight.ny = 0.35

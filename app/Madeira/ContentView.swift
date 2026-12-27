@@ -7291,7 +7291,7 @@ struct MappingPanel: View {
 
     /// Where the panel for `control` sits at rest, for the editor's dismissal area.
     static func frame(control: TouchControl, screen: CGSize) -> CGRect {
-        let p = placement(control: control, screen: screen, radius: TouchControlsModel.diameter(control) / 2)
+        let p = placement(control: control, screen: screen)
         return CGRect(x: p.center.x - p.size.width / 2, y: p.center.y - p.size.height / 2,
                       width: p.size.width, height: p.size.height)
     }

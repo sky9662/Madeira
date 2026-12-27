@@ -268,3 +268,22 @@ function outside the SwiftUI-only test section: its Foundation geometry now exec
 on Linux as well as macOS, including a fixture that genuinely changes corner without
 the resize snapshot. Keep actual SwiftUI canvas hit testing on macOS. Neither
 deliberately cancelled queued run is a compiler failure or a passing build.
+
+### Run #9 attempt 2 — stale single-panel placement call
+
+[Run #9](https://github.com/sky9662/Madeira/actions/runs/52071059088), source
+`8d5ddb733f6a83ff609a480c73ced35a68942ae6`, first hit zero-step runner admission;
+attempt 2 obtained macOS 27.0.1 / xcode-27-arm64 20261216.0451.1. Job 161010730946
+passed build/cache/native-link checks and all 4120 component invalidation cases,
+then check-control-presets.py failed at 07:06:09 UTC: `extra argument 'radius' in call`.
+MappingPanel.frame still called placement with the removed radius parameter.
+This was a real production call-site error, not runner capacity. All native jobs
+were skipped and there is no IPA from this run. The Node.js action deprecation
+annotation is unrelated to this compiler error.
+
+Remove the stale argument from the actual ContentView.swift call. Compile both
+production MappingPanel.frame/placement and GroupMappingPanel.frame in the common
+host harness; only real SwiftUI Path hit tests belong under canImport(SwiftUI).
+The old Linux guard had hidden the single-panel call site. Keep the macOS canvas
+tests and all existing assertions. A subsequent full normal build must prove this
+repair before device testing the new panel; do not rerun the failed source as-is.
