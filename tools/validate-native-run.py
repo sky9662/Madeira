@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Validate immutable native artifacts before verifier repair or an App-only build."""
 import argparse
+import fnmatch
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -22,6 +23,7 @@ APP_TEST_PATHS = {
     'tools/restore-native-artifacts.py',
 }
 MODES = ('verifier-only', 'app-only')
+NATIVE_CONTRACT = json.loads((Path(__file__).resolve().parent / 'build/runtime-components.json').read_text())
 
 
 def validate(run, jobs, artifacts, repository, sdk, mode='verifier-only'):
@@ -65,13 +67,21 @@ def validate_changes(paths, mode='verifier-only'):
     if mode not in MODES:
         raise ValueError('unknown native reuse mode')
     def allowed(path):
+        parts = PurePosixPath(path).parts
+        native_patterns = [pattern for spec in NATIVE_CONTRACT.values() for pattern in spec['inputs']]
+        native_dirs = {'arm64ec-windows', 'aarch64-windows', 'i386-windows',
+                       'x86_64-opengl', 'vulkan', 'd3d12', 'compat'}
+        native_input = (any(fnmatch.fnmatchcase(path, pattern) for pattern in native_patterns)
+                        or (len(parts) >= 3 and parts[:2] == ('app', 'Madeira') and parts[2] in native_dirs))
+        if mode == 'app-only' and native_input:
+            return False
         if path in REPAIR_PATHS:
             return True
         if mode != 'app-only':
             return False
-        parts = PurePosixPath(path).parts
-        return path in APP_TEST_PATHS or (len(parts) >= 3 and parts[:2] == ('app', 'Madeira')
-                and '..' not in parts and path.endswith('.swift'))
+        app_swift = (len(parts) >= 3 and parts[:2] == ('app', 'Madeira')
+                     and '..' not in parts and path.endswith('.swift'))
+        return path in APP_TEST_PATHS or app_swift
     unexpected = {path for path in paths if not allowed(path)}
     if unexpected:
         raise ValueError(mode + ' reuse refuses changed inputs: ' + ', '.join(sorted(unexpected)))

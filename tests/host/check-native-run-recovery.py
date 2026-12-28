@@ -54,7 +54,8 @@ reject('panel donor in legacy mode', lambda: module.validate(app_run, jobs, app_
 reject('unknown mode', lambda: module.validate(app_run, jobs, app_artifacts, repo, sdk, 'anything'))
 for path in ['FEX', 'wine', 'tools/build/build-llvm-ios.sh', 'tools/build/runtime-components.json',
              'app/Madeira/arm64ec-windows/example.dll', 'app/Madeira/Info.plist',
-             'app/Madeira/../../FEX/code.swift', 'build/new.swift']:
+             'app/Madeira/../../FEX/code.swift', 'build/new.swift',
+             'app/Madeira/arm64ec-windows/Inventory.swift', 'app/Madeira/d3d12/Shader.swift']:
     reject('App-only changed native/build input ' + path,
            lambda path=path: module.validate_changes([path], 'app-only'))
 for field, value in [('id', 999), ('head_sha', 'd' * 40), ('repository_id', 789), ('head_repository_id', 789)]:
@@ -70,6 +71,13 @@ reject('App-only wrong SDK', lambda: module.validate(app_run, jobs, app_artifact
 broken_jobs = copy.deepcopy(jobs); broken_jobs[1]['conclusion'] = 'failure'
 reject('App-only unsuccessful native job', lambda: module.validate(app_run, broken_jobs, app_artifacts, repo, sdk, 'app-only'))
 print('PASS: App-only changes retain native provenance, SDK and component success guards')
+
+original_contract = module.NATIVE_CONTRACT
+module.NATIVE_CONTRACT = {'fixture': {'inputs': ['app/Madeira/ContentView.swift', 'tests/host/check-control-presets.py']}}
+for path in module.NATIVE_CONTRACT['fixture']['inputs']:
+    reject('native contract takes precedence over App/test allowlist ' + path,
+           lambda path=path: module.validate_changes([path], 'app-only'))
+module.NATIVE_CONTRACT = original_contract
 
 workflow = (root / '.github/workflows/build.yml').read_text()
 recovery = (root / '.github/workflows/controller-app-recovery.yml').read_text()
