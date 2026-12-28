@@ -19,6 +19,15 @@ or proof that Madeira 0.3.6 builds.
 
 ## Current source baseline and adaptation
 
+Turing references were also reviewed read-only: public AGENTS and three status
+documents at `sky9662/Turing-Complete-on-iOS` commit
+`6e0070f65f63b79dd703bf83cb65afd238bbd9c3`, plus local November handoff/startup
+diagnostics and the later title-profile follow-up. Their sourced applicability
+table is in CI-LESSONS.md. Public synthetic/native passes are not commercial-game
+or repaired-Madeira device evidence. Keep private notes/assets outside this repo.
+
+## Current source baseline and adaptation
+
 Current official baseline: `8d10ecd9ecd9d4fcb03d9385f0b26bae61625e2d` (0.3.13).
 The initial 0.3.6 baseline was `d7b30a32968c794f43ca5c8e3c249404b272703e`;
 its verified IPA checkpoint is recorded in CI-LESSONS.md. Fork main is fast-forwarded
