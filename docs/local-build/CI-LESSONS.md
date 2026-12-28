@@ -480,7 +480,8 @@ artifacts. Build the current App, execute its full macOS preflight and preserve
 all original runtime/licence/IPA checks. Keep the verifier-only guard unchanged;
 implement a separate tested App-only reuse contract. The CI change belongs on
 its own branch, preserving the two controller-feature PR scopes. Implementation
-and real single-job build evidence are pending, not implied by this policy note.
+is on the fork-only CI branch with local guard/archive tests. Real single-job
+Mac/App build evidence is still pending; normal-build success does not prove that path.
 
 Implementation follow-up on the isolated CI branch adds an explicit `app-only`
 contract instead of relaxing the default verifier-only allowlist. The real Run #10
@@ -510,3 +511,39 @@ passed; all 4120 component invalidation cases are retained. The Linux App-link
 harness could not execute because `plutil` is absent. This is an unavailable
 macOS tool, not a passing check; the single-job Mac preflight must run the unchanged
 App-link harness with the real tool. Do not replace it with a mock or remove it.
+### Run #12 — repaired-source IPA succeeded without rebuilding successful jobs
+
+The normal run completed on attempt 31 on 2026-12-28. The actual App job
+161858497927 executed `Build IPA`; all normal plan/native/runtime/App gates passed.
+Only jobs with the exact zero-step hosted-runner admission annotation were retried;
+completed components were retained. Native completion eventually left only the
+App job waiting, so repeated runner waits must not be described as repeated full
+native compilation. Do not dispatch another build for subsequent documentation edits.
+
+Build source remains `fdb7f358d6c7bbc1c34b2551641166da8ac5d6cf`, containing the
+5038998 slider-release cleanup. Artifact 18066248868 is retained until
+2027-01-27 16:23:20 UTC. Its outer ZIP SHA256 is
+`e2813a5afd67a1cb756379c96f928870bdde665422d4de0174bba4f6d25ca9cf`.
+The independently downloaded IPA is 288356945 bytes, SHA256
+`1d01c7716bbd0329682a922f2e1c667c8379954c4e2e8abf89a670a1e4d17b15`.
+ZIP integrity, exact source, original `com.willfaust.madeora` bundle ID, version
+0.3.13, actual ARM64 editor/panel code in Madeira.debug.dylib, runtime contents and
+licence checks passed. This is packaging/build evidence; repaired-source phone
+testing was still pending when this entry was recorded.
+
+The older Run #11 i386 artifact 17997129913 also remained available until
+2026-12-28 20:02:08 UTC and was locally retained with API SHA256/ZIP CRC verification.
+Expiry of Run #10 artifacts did not mean every earlier successful artifact was
+gone. Run #11's latest ghost attempt was still queued with no jobs, so retaining
+its archive did not satisfy the current completed-donor contract or authorize
+silently mixing sources. Run #12 eventually succeeded with its own complete set.
+
+### Device-upgrade backup — Windows extended-length paths
+
+A fresh read-only backup before upgrading the IPA encountered Windows' legacy
+path-length limit in nested Wine user documents. Use absolute extended-length
+paths for the local backup on Windows; preserve the original names and contents.
+Do not change OS policy, omit files, or restore an older test layout over the
+user's current settings to work around this error. The corrected backup completed
+with 837 files, including six root JSON configuration files. Compare the fresh
+pre/post-upgrade data, since the user may have changed it during long CI waits.
