@@ -17,7 +17,7 @@ were payload-verified; physical-device validation remained pending. Its artifact
 15049313063 expired 2026-12-09. It is historical build evidence, not a new download
 or proof that Madeira 0.3.6 builds.
 
-## Current source baseline and adaptation
+## Turing reference scope
 
 Turing references were also reviewed read-only: public AGENTS and three status
 documents at `sky9662/Turing-Complete-on-iOS` commit
