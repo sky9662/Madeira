@@ -169,6 +169,21 @@ same-account signing appends the existing team suffix; do not invent a fork ID.
 
 ## Verifier-only repair using completed native components
 
+The repaired-source normal checkpoint is now [Run #12](https://github.com/sky9662/Madeira/actions/runs/52227973515),
+attempt 31, source `fdb7f358d6c7bbc1c34b2551641166da8ac5d6cf`. Download
+[artifact 18066248868](https://github.com/sky9662/Madeira/actions/runs/52227973515/artifacts/18066248868)
+before 2027-01-27 16:23:20 UTC. Independently verified IPA: 288356945 bytes,
+SHA256 `1d01c7716bbd0329682a922f2e1c667c8379954c4e2e8abf89a670a1e4d17b15`,
+`com.willfaust.madeora`, version 0.3.13. See CI-LESSONS.md for the outer archive
+digest and completed build gates. Later note commits are not the build source.
+Do not equate this successful packaging with repaired-source device validation.
+
+Before an in-place iLoader upgrade, take a fresh backup of current configuration
+and relevant Wine user documents. On Windows, nested game-document names may
+need an absolute extended-length backup path. Preserve the names, verify backup
+completion, and compare all current root configuration hashes before opening the
+upgraded App. Do not assume the older testing fixture is still the user's current data.
+
 User policy for future work: reuse existing native outputs whose actual inputs,
 source provenance and SDK match. An App-only change should rebuild the current
 App, not rerun every unchanged native stage just to transfer artifacts. Preserve
