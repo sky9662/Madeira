@@ -626,3 +626,23 @@ The unchanged App-link harness still needs macOS plutil. The unchanged Steam CM
 harness also has Linux Foundation URLSession/URLError API compilation differences;
 that Linux result is not a Darwin failure or a pass. Retain both real Mac preflight
 checks without mocks or skips rather than changing unrelated Steam production code.
+
+### Run #15 — first completed App-only Mac build
+
+[Run #15](https://github.com/sky9662/Madeira/actions/runs/52400232373), source
+`e5a9e0595adc2c5db1e0fb67406b4fd33d2b56a5`, succeeded on attempt 2. Actual Mac
+job 162094702098 passed the corrected verifier/recovery/archive tests, the full
+App-only preflight (including the real macOS-only checks), current SDK/donor
+validation, digest/CRC-verified native restoration, current App compilation and
+the runtime/licence/exact-source IPA gates. The ordinary native jobs were skipped;
+their complete Run #12 outputs were reused in the one Mac job. Attempt 1 had
+only the already-classified zero-step runner-admission failure.
+
+[Artifact 18096846664](https://github.com/sky9662/Madeira/actions/runs/52400232373/artifacts/18096846664)
+is retained until 2027-01-27 23:22:04 UTC. Its API outer ZIP SHA256 is
+`7a0d1a2c2350f75d8455e49f0fc95b93f2dd51cdc8e01be6bb40ff8beb795cf5`.
+At this entry the independent local download was still in progress; its inner IPA
+hash, local verification and new-source iLoader/device result are not yet claimed.
+Later documentation commits do not change this actual build source or require a
+rebuild. Run #12's old native expiry is unchanged; Run #15 contains only an IPA
+artifact and must not be treated as a new complete native-artifact donor.
