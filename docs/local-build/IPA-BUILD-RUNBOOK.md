@@ -85,6 +85,21 @@ source failure without further evidence. Preserve the existing successful jobs
 and exact-source artifacts. Resume failed jobs only after the restriction is
 resolved; do not substitute an older IPA for the changed app source.
 
+Check the authenticated repository Actions landing page as well as Settings and
+the run page. A fork-level disable gate can coexist with permissions.enabled=true
+and an active workflow. A new dispatch then returns HTTP 422 saying Actions has
+been disabled for the repository. The landing page provides the supported re-enable
+button; use it within the user's authorization and verify the enabled confirmation
+before dispatching. This resolved Run #11's invocation block. The built-in browser
+works for this check; a Windows Firefox automation limitation is not a reason to
+abandon the available built-in browser. Keep account/billing observations private.
+
+A stalled rerun can show Queued while its latest jobs list is empty, and both cancel
+and force-cancel return HTTP 409 saying it has not yet queued. Preserve the original
+run/artifacts rather than deleting it. After restoring the fork, the user authorized
+one fresh normal dispatch (Run #12). Track any stale original request separately
+and cancel it when it becomes cancellable; do not create repeated duplicate runs.
+
 ## Packaging and delivery gate
 
 The current identity is `com.willfaust.madeora` (the spelling is upstream's), version

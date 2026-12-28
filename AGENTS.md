@@ -42,6 +42,16 @@ zero-step runner-admission annotation. Stop automatic retries on this error;
 preserve completed components and diagnose the provider restriction before retrying.
 There is no repaired IPA or physical pass from this run yet.
 
+Resolved diagnosis: Actions' repository settings and workflow API can report
+enabled/active while the fork-level Actions gate is disabled. Visit the repository's
+Actions landing page in the authenticated built-in browser; it exposes the fork
+disable notice and normal re-enable button. The user authorized restoration, and
+the page confirmed Actions Enabled. A fresh normal Run #12 (52227973515), source
+`fdb7f358d6c7bbc1c34b2551641166da8ac5d6cf`, was accepted and created real jobs.
+Its app source matches 5038998; the intervening commit changed documentation only.
+Do not infer quota exhaustion from a zero paid budget alone or change billing.
+Track the new run; its IPA and repaired-source device results remain pending.
+
 Follow [CONTRIBUTING.md](CONTRIBUTING.md): sign off commits (`git commit -s`), preserve
 all copyright/licence notices and Madeira's Converter Exception. Reused BCD Material
 retains its GPL-3.0-only and LICENSE-BCD.md terms; do not relabel it GPL-3.0-or-later.

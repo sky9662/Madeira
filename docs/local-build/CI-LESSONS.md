@@ -385,3 +385,35 @@ retrying failed jobs. Do not start a duplicate workflow, weaken checks or use
 verifier-only recovery for changed SwiftUI source. The repaired IPA still needs
 iLoader upgrade, source/data checks and the physical slider release/cancellation
 test before this issue can be marked resolved.
+
+### Invocation-block resolution — fork-level Actions gate, then normal Run #12
+
+On 2026-12-28 the user authorized direct GitHub diagnosis and restoration. The
+authenticated built-in browser worked after native Firefox automation had been
+stopped by the tool's URL-policy support limitation. Settings still allowed all
+actions, the workflow API still reported active, and no custom Actions policy or
+account restriction notice explained the failure. These checks alone missed the
+separate fork-level Actions gate; do not treat them as conclusive enablement.
+
+A single manually reviewed failed-job retry at 04:36:22 UTC showed attempt 25 in
+the UI, while the API retained attempt 24, Queued and an empty latest jobs list.
+Normal and force cancellation returned HTTP 409: the workflow rerun had not yet
+queued. At the user's request, a fresh normal dispatch was attempted; HTTP 422
+finally reported that Actions had been disabled for this repository. No new run
+was created by either rejected dispatch request.
+
+The repository Actions landing page exposed the actual fork disable notice. Its
+explanation concerned avoiding unnecessary inherited fork workflows. Using its
+normal re-enable button produced Actions Enabled. No budget, payment method,
+workflow permissions, runner label, SDK, source pin or verification check was
+changed. No support ticket was submitted. This is a restored GitHub feature,
+not evidence of a compiler repair or an exhausted free allowance.
+
+The fresh normal dispatch at 04:58:16 UTC was accepted as
+[Run #12](https://github.com/sky9662/Madeira/actions/runs/52227973515), source
+`fdb7f358d6c7bbc1c34b2551641166da8ac5d6cf`. Actual plan job 161508951905 was
+created. That source differs from the slider repair 5038998 only in documentation.
+Keep the actual build SHA independent of later note commits. The original stalled
+request and artifacts are preserved; cancel that request if it becomes cancellable
+to avoid duplicate execution. Run #12 compilation, IPA verification and repaired
+slider physical validation are still pending at this entry.
