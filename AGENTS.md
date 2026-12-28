@@ -116,6 +116,10 @@ Native artifact producers now retain outputs 30 days; older one-day artifacts do
 not gain a new expiry. The default verifier-only mode keeps rejecting App edits.
 Keep this CI work on `feature/controller-editor-native-reuse`, separate from the
 two feature PRs. Local guard success is not proof of the new path's Mac/App build.
+Run preflight on this actual CI checkout before dispatching, not only the panel
+branch: Run #14's first real Mac passed donor/SDK validation but exposed an obsolete
+global retention-count assertion before App compilation. The ledger records its
+targeted test repair; keep both IPA and native retention checks.
 
 Before pushing a workflow change, inspect active/queued runs and existing artifacts.
 Follow the push-triggered run; do not dispatch a duplicate or cancel another run.

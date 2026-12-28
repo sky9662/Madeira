@@ -89,7 +89,32 @@ with tempfile.TemporaryDirectory(prefix='madeira-ipa-check-') as tmp:
 workflow = (root / '.github/workflows/build.yml').read_text()
 assert 'feature/controller-editor-enhancements' in workflow
 assert workflow.count('python3 tools/verify-controller-editor-ipa.py dist/Madeira.ipa --source "$(git rev-parse HEAD)"') == 2
-assert workflow.count('retention-days: 30') == 2
+def check_ipa_uploads(text):
+    # Native artifacts also have 30-day retention. Check each actual IPA upload
+    # instead of counting unrelated occurrences across the entire workflow.
+    uploads = [step for step in re.split(r'(?m)^      - ', text)
+               if re.search(r'(?m)^          name: Madeira-ipa$', step)]
+    assert len(uploads) == 2, 'both normal and cached IPA uploads must exist'
+    for step in uploads:
+        assert step.startswith('uses: actions/upload-artifact@v4\n')
+        for setting in ('path: dist/Madeira.ipa', 'retention-days: 30',
+                        'if-no-files-found: error', 'overwrite: true'):
+            assert '\n          ' + setting + '\n' in step, 'IPA upload missing ' + setting
+    return uploads
+
+ipa_uploads = check_ipa_uploads(workflow)
+check_ipa_uploads(workflow + '\n      - uses: actions/upload-artifact@v4\n'
+                  '        with:\n          name: native-fixture\n          retention-days: 30\n')
+for step in ipa_uploads:
+    for setting in ('retention-days: 30', 'if-no-files-found: error', 'overwrite: true'):
+        broken_step = step.replace('          ' + setting + '\n', '', 1)
+        try:
+            check_ipa_uploads(workflow.replace(step, broken_step, 1))
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError('accepted IPA upload without ' + setting)
+print('PASS: each IPA upload retains 30 days and rejects missing retention/upload safeguards')
 assert 'cancel-in-progress: false' in workflow
 assert "GIT_CONFIG_COUNT: ${{ vars.MADEIRA_RPMALLOC_MIRROR || '1' }}" in workflow
 pack = (root / 'tools/build/package-ipa.sh').read_text()

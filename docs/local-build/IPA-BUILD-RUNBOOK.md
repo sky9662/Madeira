@@ -59,6 +59,9 @@ do not silently downgrade Xcode/SDK to make scheduling easier.
    Keep main as upstream-only and never change the old BCD project.
 2. Read CONTRIBUTING.md, review licence attribution and sign off commits.
 3. Run `git diff --check`, Python syntax and `bash -n tools/build/package-ipa.sh`.
+   Run preflight from the actual branch being dispatched. In particular the CI
+   reuse branch has different artifact retention from the panel branch: check
+   each IPA upload's retention/safeguards rather than a global occurrence count.
    Run `python3 tests/host/check-controller-editor.py`,
    `python3 tests/host/check-control-presets.py`,
    `python3 tests/host/check-hunt-game-fingers.py`, and

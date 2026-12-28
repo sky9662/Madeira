@@ -585,3 +585,44 @@ This repair changes App Swift and its focused host test only. Prefer the explici
 App-only pipeline with completed Run #12 native outputs, after fresh full-set,
 source/input, SDK, digest and expiry checks. The old one-day native retention
 still applies to that donor; never retry it after a required artifact expires.
+
+### Run #14 attempt 6 — stale global retention assertion in the CI branch
+
+[Run #14](https://github.com/sky9662/Madeira/actions/runs/52384903526), source
+`0826c4e0fea7e9e1973be91e54679ac98c14d58d`, acquired a real Mac on attempt 6.
+Job 162078021664 passed checkout, actual SDK fingerprinting and App-only donor
+validation at 2026-12-28 22:26:34 UTC. Run #12's complete component set, provenance,
+unchanged native inputs and SDK `f4d1acaa8ca6770ebfa7` passed on that runner.
+This is real Mac guard evidence, not a current App build or restored-payload pass.
+
+The next step failed in `tests/host/check-controller-editor-ipa.py:92`:
+`assert workflow.count('retention-days: 30') == 2`. Native producers had correctly
+changed from one-day to 30-day retention, increasing the global count from two to
+six. The test counted unrelated native settings instead of checking the two IPA
+uploads it intended to protect. All synthetic IPA payload rejection cases passed
+before this assertion. No archive restoration, App preflight or Xcode build ran;
+there is no Run #14 IPA. The Node.js action deprecation annotation was not fatal.
+
+Inspect each of the two actual `Madeira-ipa` upload steps instead: require its
+artifact path, 30-day retention, missing-file error and overwrite protection.
+Keep the native-producer retention tests separately. Positive coverage adds an
+unrelated 30-day native upload; negative cases remove retention or safeguards
+from either IPA upload and must be rejected. Do not simply delete the assertion
+or revert native retention. Run the verifier/recovery/archive and editor tests
+from the actual CI reuse checkout, whose workflow differs from the panel branch;
+a passing panel-branch preflight did not cover this integration failure.
+
+Preserve Run #12 as the donor after fresh full-set/SDK/provenance/expiry checks.
+This host-test repair does not change native inputs or justify rebuilding native
+components. Start one new App-only run at the repaired CI source; do not blindly
+retry the failing immutable Run #14 source. Physical slider results remain pending.
+
+Local repair validation passed the actual CI checkout's IPA positive/negative
+cases, native donor/archive tests, build/cache/component tests (all 4120 component
+invalidation cases), compiled editor/preset/gesture suites, converter manifest,
+119 native DXIL cache cases and all 106 tracked shell-order checks. Invoke Git-based
+checks from the checkout root; Windows-linked worktree paths are not Linux Git paths.
+The unchanged App-link harness still needs macOS plutil. The unchanged Steam CM
+harness also has Linux Foundation URLSession/URLError API compilation differences;
+that Linux result is not a Darwin failure or a pass. Retain both real Mac preflight
+checks without mocks or skips rather than changing unrelated Steam production code.
