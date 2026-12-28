@@ -173,6 +173,31 @@ rejecting App changes. A separate explicit App-only artifact reuse mode is being
 implemented and tested on `feature/controller-editor-native-reuse`; use that mode
 only after its positive/negative guards and real build have been verified.
 
+### Explicit App-only build
+
+Dispatch Build IPA on the CI reuse branch with `native_run_id` set to a completed
+same-repository native donor and `native_reuse_mode=app-only`. The default remains
+`verifier-only`; an empty donor still uses the normal split pipeline. The App-only
+mode needs one Mac job instead of scheduling each unchanged native component.
+
+The guard permits App Swift edits and a narrow host/CI/documentation allowlist,
+and rejects all other changed files, including pins, native recipes, prebuilt
+binaries and project/build settings. It requires the donor's successful plan,
+LLVM/FEX/i386 and all seven runtime jobs, exact current SDK names and ten nonempty,
+unexpired artifacts. Each artifact must carry the donor's run, source SHA and
+repository IDs and a SHA256 digest. Restore verifies the downloaded archive's
+digest and CRC, rejects traversal/symlinks/duplicates and restricts runtime
+artifacts to their own component folder. No download error is ignored.
+
+The job executes the normal macOS preflight (including SwiftUI, actual editor
+callbacks and negative controls), then builds current App sources and runs every
+existing runtime, licence and exact-source IPA check. It never uses the donor IPA.
+Native outputs from future normal runs are kept 30 days rather than one day.
+An old donor may still expire sooner; never override expiry or alter SDK to use it.
+If native inputs or SDK changed, use the normal component pipeline. Keep the
+original verifier-only negative controls and the new App-only provenance/archive
+regressions. Actual Mac build and device evidence must be recorded separately.
+
 If the app compiled and only packaging verification needs repair, dispatch Build IPA
 on the feature branch with `native_run_id` set to the existing completed run (for
 this checkpoint, `51909114102`). This selects one recovery Mac job; the ordinary

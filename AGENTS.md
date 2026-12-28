@@ -70,6 +70,17 @@ it between runs. Rebuild affected components when their actual inputs change.
 The existing verifier-only mode still rejects App changes; App-only reuse needs
 its own tested contract and full App preflight, not a relaxed verifier-only guard.
 
+The explicit App-only path is `native_run_id=<completed donor>` together with
+`native_reuse_mode=app-only`. It accepts current App Swift edits and narrowly
+listed host/CI notes only; changed native pins, recipes, prebuilts or SDK still
+fail. Both the donor's component success and each artifact's run/source/repository
+identity are mandatory. Downloaded archives must match API SHA256 and ZIP CRC
+before safe extraction. All normal App preflight and final runtime/IPA gates stay.
+Native artifact producers now retain outputs 30 days; older one-day artifacts do
+not gain a new expiry. The default verifier-only mode keeps rejecting App edits.
+Keep this CI work on `feature/controller-editor-native-reuse`, separate from the
+two feature PRs. Local guard success is not proof of the new path's Mac/App build.
+
 Before pushing a workflow change, inspect active/queued runs and existing artifacts.
 Follow the push-triggered run; do not dispatch a duplicate or cancel another run.
 Documentation-only commits do not require rebuilding identical inputs. Report the

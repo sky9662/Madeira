@@ -6,6 +6,10 @@ on:
       native_run_id:
         required: true
         type: string
+      native_reuse_mode:
+        required: false
+        default: verifier-only
+        type: string
 
 permissions:
   contents: read
@@ -28,16 +32,40 @@ jobs:
           submodules: recursive
       - id: sdk
         run: bash tools/build/ci-input-key.sh
-      - name: Verify donor jobs, artifacts, SDK and unchanged native/app inputs
+      - name: Verify donor jobs, artifacts, SDK and unchanged native inputs
         env:
           GH_TOKEN: ${{ github.token }}
           DONOR_RUN: ${{ inputs.native_run_id }}
           CURRENT_SDK: ${{ steps.sdk.outputs.key }}
-        run: python3 tools/validate-native-run.py "$DONOR_RUN" "$CURRENT_SDK"
+          NATIVE_MODE: ${{ inputs.native_reuse_mode }}
+        run: python3 tools/validate-native-run.py "$DONOR_RUN" "$CURRENT_SDK" --mode "$NATIVE_MODE" --manifest "$RUNNER_TEMP/native-donor.json"
       - name: Check repaired verifier and recovery guard
         run: |
           python3 tests/host/check-controller-editor-ipa.py
           python3 tests/host/check-native-run-recovery.py
+          python3 tests/host/check-native-artifact-restore.py
+      - name: Full App-only preflight
+        if: inputs.native_reuse_mode == 'app-only'
+        run: |
+          python3 tests/host/check-build-inputs.py
+          python3 tests/host/check-ci-component-keys.py
+          python3 tests/host/check-ffmpeg-source-reuse.py
+          cc -std=c11 -D_DEFAULT_SOURCE -Wall -Wextra -Werror -pthread -I madeira-d3d12/src madeira-d3d12/tests/native/dxil_cache_test.c -o "$RUNNER_TEMP/dxil-cache-test"
+          "$RUNNER_TEMP/dxil-cache-test"
+          python3 tests/host/check-ci-llvm-cache.py
+          python3 tests/host/check-clean-bootstrap.py
+          python3 tests/host/check-app-link-inputs.py
+          python3 tests/host/check-runtime-components.py
+          python3 tests/host/check-wow-routes.py
+          python3 tests/host/check-recommendation-data.py
+          python3 tests/host/check-dxmt-d9-vb-range.py
+          python3 tests/host/check-control-presets.py
+          python3 tests/host/check-controller-editor.py
+          python3 tests/host/check-hunt-game-fingers.py
+          bash build/madeira-d3d12/deps.sh
+          python3 tests/host/check-sh-functions-defined-first.py --self-test
+          python3 tests/host/check-sh-functions-defined-first.py
+          if [[ -f tests/host/check-steam-cm-transport.py ]]; then python3 tests/host/check-steam-cm-transport.py; fi
       - name: Keep the verified build environment
         env:
           CURRENT_SDK: ${{ steps.sdk.outputs.key }}
@@ -47,6 +75,7 @@ jobs:
           echo "MADEIRA_RUNTIME_SDK=$CURRENT_SDK" >> "$GITHUB_ENV"
           echo "MADEIRA_PLANNED_IPA=$CURRENT_IPA" >> "$GITHUB_ENV"
       - name: Recover verified LLVM outputs
+        if: inputs.native_reuse_mode != 'app-only'
         uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
@@ -54,6 +83,7 @@ jobs:
           name: native-llvm-${{ steps.sdk.outputs.key }}
           path: toolchains
       - name: Recover verified FEX outputs
+        if: inputs.native_reuse_mode != 'app-only'
         uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
@@ -61,6 +91,7 @@ jobs:
           name: native-fex-${{ steps.sdk.outputs.key }}
           path: FEX/build-ios
       - name: Recover verified i386 outputs
+        if: inputs.native_reuse_mode != 'app-only'
         uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
@@ -68,6 +99,7 @@ jobs:
           name: native-i386-${{ steps.sdk.outputs.key }}
           path: app/Madeira/i386-windows
       - name: Recover verified runtime components
+        if: inputs.native_reuse_mode != 'app-only'
         uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
@@ -75,6 +107,11 @@ jobs:
           pattern: runtime-*
           path: .runtime-cache
           merge-multiple: true
+      - name: Restore App-only donor with archive digest and CRC checks
+        if: inputs.native_reuse_mode == 'app-only'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/restore-native-artifacts.py "$RUNNER_TEMP/native-donor.json"
       - id: pins
         run: |
           echo "wine=$(git rev-parse HEAD:wine)" >> "$GITHUB_OUTPUT"
@@ -142,7 +179,7 @@ jobs:
           path: |
             app/Madeira/libdxmt_combined.a
             build/dxmt-ios/shader-headers
-      - name: Build IPA from unchanged app and native sources
+      - name: Build current App with verified native sources
         run: tools/build-ipa.sh
       - name: Verify actual controller editor IPA
         run: python3 tools/verify-controller-editor-ipa.py dist/Madeira.ipa --source "$(git rev-parse HEAD)"

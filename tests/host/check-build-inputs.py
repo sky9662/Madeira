@@ -155,7 +155,7 @@ for component, label, destination in [('llvm', 'LLVM', 'toolchains'),
     assert 'actions/download-artifact@v4' in consumer and 'run-id:' not in consumer
     assert f'path: {destination}\n' in consumer
     assert 'continue-on-error: true' in producer and 'continue-on-error: true' in consumer
-    assert 'retention-days: 1' in producer and 'overwrite: true' in producer
+    assert 'retention-days: 30' in producer and 'overwrite: true' in producer
 assert 'include-hidden-files: true' in workflow.split('Retain LLVM outputs for this run', 1)[1].split('\n  fex:', 1)[0]
 for name in ['build-llvm-ios.sh', 'build-fex-ios.sh']:
     assert name in (root / 'tools/build-ipa.sh').read_text()

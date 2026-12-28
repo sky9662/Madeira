@@ -432,3 +432,32 @@ all original runtime/licence/IPA checks. Keep the verifier-only guard unchanged;
 implement a separate tested App-only reuse contract. The CI change belongs on
 its own branch, preserving the two controller-feature PR scopes. Implementation
 and real single-job build evidence are pending, not implied by this policy note.
+
+Implementation follow-up on the isolated CI branch adds an explicit `app-only`
+contract instead of relaxing the default verifier-only allowlist. The real Run #10
+donor (52073139550, a019671) has all ten native artifacts with SDK
+`f4d1acaa8ca6770ebfa7`; comparison against the current slider repair changes only
+App Swift, listed host tests and CI/notes. Local validation confirms eligibility;
+the Mac must independently recompute SDK and repeat the guard before download.
+
+Archive restoration checks the API digest and CRC before extraction. Positive
+fixtures cover LLVM/FEX/i386 and runtime folder placement; negative fixtures cover
+bad digest/CRC, traversal, Windows separators/drive paths, duplicates and symlinks.
+Windows ZipInfo normalizes backslashes on construction, so malformed fixtures must
+preserve their raw ZIP member spelling and the restore guard must inspect
+orig_filename. CRC rejection can return either BadZipFile or the explicit
+ValueError; both mean rejection and must occur before writing payload files.
+
+The existing build-input regression intentionally asserted one-day producer
+retention. Update that assertion to require 30 days with overwrite still required,
+matching the new reuse lifecycle; do not remove the producer assertion. All 4120
+component invalidation cases remain unchanged. The App-only workflow coverage
+test requires every normal plan Python preflight plus the real native C cache
+test and converter hash check. Actual single-job build/IPA/device proof remains
+pending until its real run is recorded.
+
+Local App-only guard, archive, build-input, LLVM-cache and component-key tests
+passed; all 4120 component invalidation cases are retained. The Linux App-link
+harness could not execute because `plutil` is absent. This is an unavailable
+macOS tool, not a passing check; the single-job Mac preflight must run the unchanged
+App-link harness with the real tool. Do not replace it with a mock or remove it.

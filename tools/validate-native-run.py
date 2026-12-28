@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Accept an immutable same-repository donor only for a verifier-only IPA repair."""
+"""Validate immutable native artifacts before verifier repair or an App-only build."""
 import argparse
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import subprocess
 import urllib.request
@@ -15,15 +15,27 @@ REPAIR_PATHS = {
     '.github/workflows/build.yml', '.github/workflows/controller-app-recovery.yml',
     'docs/local-build/CI-LESSONS.md', 'docs/local-build/IPA-BUILD-RUNBOOK.md', 'AGENTS.md',
 }
+APP_TEST_PATHS = {
+    'tests/host/check-control-presets.py', 'tests/host/check-controller-editor.py',
+    'tests/host/check-hunt-game-fingers.py', 'tests/host/check-native-artifact-restore.py',
+    'tests/host/check-build-inputs.py',
+    'tools/restore-native-artifacts.py',
+}
+MODES = ('verifier-only', 'app-only')
 
 
-def validate(run, jobs, artifacts, repository, sdk):
+def validate(run, jobs, artifacts, repository, sdk, mode='verifier-only'):
+    if mode not in MODES:
+        raise ValueError('unknown native reuse mode')
     source = run.get('head_sha', '')
     if not re.fullmatch('[0-9a-f]{40}', source) or run.get('status') != 'completed':
         raise ValueError('donor must be a completed run with an immutable source SHA')
     if run.get('repository', {}).get('full_name') != repository or run.get('head_repository', {}).get('full_name') != repository:
         raise ValueError('donor must belong to this repository, including its head')
-    if run.get('head_branch') != 'feature/controller-editor-enhancements':
+    branches = {'feature/controller-editor-enhancements'}
+    if mode == 'app-only':
+        branches.add('feature/controller-editor-panel-placement')
+    if run.get('head_branch') not in branches:
         raise ValueError('unexpected donor branch')
     expected_jobs = ['plan', 'llvm', 'fex', 'i386'] + ['runtime (' + name + ')' for name in COMPONENTS]
     for name in expected_jobs:
@@ -36,19 +48,41 @@ def validate(run, jobs, artifacts, repository, sdk):
         matching = [artifact for artifact in artifacts if artifact.get('name') == name]
         if len(matching) != 1 or matching[0].get('expired') or matching[0].get('size_in_bytes', 0) <= 0:
             raise ValueError('missing, expired or wrong-SDK donor artifact: ' + name)
+        if mode == 'app-only':
+            artifact = matching[0]
+            origin = artifact.get('workflow_run', {})
+            if (not isinstance(artifact.get('id'), int) or artifact['id'] <= 0
+                    or not re.fullmatch(r'sha256:[0-9a-f]{64}', artifact.get('digest', ''))
+                    or not run.get('id') or origin.get('id') != run['id']
+                    or origin.get('head_sha') != source
+                    or origin.get('repository_id') != run.get('repository', {}).get('id')
+                    or origin.get('head_repository_id') != run.get('head_repository', {}).get('id')):
+                raise ValueError('unverified native artifact provenance/digest: ' + name)
     return source
 
 
-def validate_changes(paths):
-    unexpected = set(paths) - REPAIR_PATHS
+def validate_changes(paths, mode='verifier-only'):
+    if mode not in MODES:
+        raise ValueError('unknown native reuse mode')
+    def allowed(path):
+        if path in REPAIR_PATHS:
+            return True
+        if mode != 'app-only':
+            return False
+        parts = PurePosixPath(path).parts
+        return path in APP_TEST_PATHS or (len(parts) >= 3 and parts[:2] == ('app', 'Madeira')
+                and '..' not in parts and path.endswith('.swift'))
+    unexpected = {path for path in paths if not allowed(path)}
     if unexpected:
-        raise ValueError('verifier-only recovery refuses changed build/app/native inputs: ' + ', '.join(sorted(unexpected)))
+        raise ValueError(mode + ' reuse refuses changed inputs: ' + ', '.join(sorted(unexpected)))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('run_id')
     parser.add_argument('sdk')
+    parser.add_argument('--mode', choices=MODES, default='verifier-only')
+    parser.add_argument('--manifest', type=Path)
     args = parser.parse_args()
     if not re.fullmatch('[0-9]+', args.run_id) or not re.fullmatch('[0-9a-f]{20}', args.sdk):
         raise ValueError('invalid donor run ID or SDK fingerprint')
@@ -62,15 +96,23 @@ def main():
             return json.load(response)
     base = '/actions/runs/' + args.run_id
     run = get(base)
+    artifacts = get(base + '/artifacts?per_page=100')['artifacts']
     source = validate(run, get(base + '/jobs?filter=latest&per_page=100')['jobs'],
-                      get(base + '/artifacts?per_page=100')['artifacts'], repository, args.sdk)
+                      artifacts, repository, args.sdk, args.mode)
     root = Path(__file__).resolve().parents[1]
     subprocess.run(['git', 'fetch', '--no-tags', '--depth=1', 'origin', source], cwd=root, check=True)
     changed = subprocess.check_output(['git', 'diff', '--name-only', source, 'HEAD'], cwd=root, text=True).splitlines()
-    validate_changes(changed)
+    validate_changes(changed, args.mode)
+    if args.manifest and args.mode == 'app-only':
+        expected = {f'native-{name}-{args.sdk}' for name in ('llvm', 'fex', 'i386')}
+        expected.update('runtime-' + name for name in COMPONENTS)
+        selected = [{k: artifact[k] for k in ('id', 'name', 'digest')}
+                    for artifact in artifacts if artifact['name'] in expected]
+        args.manifest.write_text(json.dumps({'repository': repository, 'run': int(args.run_id),
+            'source': source, 'sdk': args.sdk, 'artifacts': selected}, indent=2) + '\n')
     with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
         output.write('run=' + args.run_id + '\nsource=' + source + '\n')
-    print('Verified same-source native inputs and successful donor components:', args.run_id, source, args.sdk)
+    print('Verified unchanged native inputs and successful donor components:', args.mode, args.run_id, source, args.sdk)
 
 
 if __name__ == '__main__':
