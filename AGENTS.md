@@ -1,5 +1,32 @@
 # Madeira controller editor development
 
+## Build documentation entry point for every agent
+
+Start at this repository-root file before any IPA task. Read the following tracked
+documents in full; conversation memory and temporary `work/` logs are not substitutes.
+
+| Document | Purpose |
+| --- | --- |
+| [IPA build runbook](docs/local-build/IPA-BUILD-RUNBOOK.md) | Build/reuse procedure, source and SDK checks, packaging, installation and device gates |
+| [Persistent CI lessons](docs/local-build/CI-LESSONS.md) | Actual failures and fixes, BCD/Turing applicability, evidence and expiry constraints |
+| [Contribution rules](CONTRIBUTING.md) | Sign-off, licensing and upstream contribution requirements |
+
+The latest fork-only build tooling and its matching notes are maintained on
+[`feature/controller-editor-native-reuse`](https://github.com/sky9662/Madeira/tree/feature/controller-editor-native-reuse).
+Check that branch's tracked documentation when working from an older feature
+checkout. Keep new failure lessons in the runbook/ledger and keep this entry point
+linked; do not leave essential build instructions only in a chat or local scratch file.
+Other repositories do not inherit these instructions automatically. When handing
+off, identify this fork, the target branch and this `AGENTS.md` explicitly. `main`
+remains the official upstream tree and therefore does not carry our fork-only notes.
+
+The user has chosen exactly two upstream feature PRs: controller selection,
+movement/resizing and alignment together; panel placement separately. Build/CI
+tooling and our operational build notes stay in this fork and are not a third
+upstream PR. Before preparing those feature PRs, exclude fork-only CI and build
+notes from their final diffs while preserving required feature tests and licensing.
+Do not create an official PR until the user decides after device testing.
+
 Before building an IPA or changing CI, read [the IPA runbook](docs/local-build/IPA-BUILD-RUNBOOK.md)
 and [persistent CI lessons](docs/local-build/CI-LESSONS.md) in full. These carry forward the
 applicable lessons from sky9662/bcd-games Run #66, source
