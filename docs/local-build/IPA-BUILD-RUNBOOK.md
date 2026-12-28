@@ -76,6 +76,15 @@ Fix the actual cause before another run. A repeated assertion requires control-f
 analysis and a real positive/negative regression, not longer sleeps or looser tests.
 Keep successful caches; never bypass compiler, runtime-DLL or IPA verification.
 
+Retry a zero-step hosted-runner admission failure only after checking its exact
+annotation. `repository invocation blocked` is a different failure and requires
+diagnosis rather than continued automatic retries. Run #11 attempt 24 encountered
+this restriction with Actions enabled and the workflow active; the app never ran.
+The API supplied no underlying cause, so do not label it a billing, capacity or
+source failure without further evidence. Preserve the existing successful jobs
+and exact-source artifacts. Resume failed jobs only after the restriction is
+resolved; do not substitute an older IPA for the changed app source.
+
 ## Packaging and delivery gate
 
 The current identity is `com.willfaust.madeora` (the spelling is upstream's), version

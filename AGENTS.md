@@ -34,6 +34,14 @@ Device testing exposed a stale group-panel resize snapshot after slider release;
 the GestureState cleanup repair needs a fresh normal IPA and physical validation.
 Old-source device results do not validate later repairs.
 
+Run #11, source `503899890d2f5364af2cfe9d7a2f851654c03683`, passed macOS
+preflight and all native components, but its app job was blocked before executing
+any steps: `repository invocation blocked` (attempt 24, 2026-12-28 00:15 UTC).
+Actions remain enabled and the workflow active. This is distinct from the earlier
+zero-step runner-admission annotation. Stop automatic retries on this error;
+preserve completed components and diagnose the provider restriction before retrying.
+There is no repaired IPA or physical pass from this run yet.
+
 Follow [CONTRIBUTING.md](CONTRIBUTING.md): sign off commits (`git commit -s`), preserve
 all copyright/licence notices and Madeira's Converter Exception. Reused BCD Material
 retains its GPL-3.0-only and LICENSE-BCD.md terms; do not relabel it GPL-3.0-or-later.

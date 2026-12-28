@@ -357,3 +357,31 @@ that omits release must fail the actual corner-change fixture. The added recogni
 still requires real-device proof that it preserves Slider input and updates the
 corner on release. Keep this repair on the separate panel branch. Native/app
 source changed: use the normal workflow and matching caches, not donor recovery.
+
+### Run #11 attempt 24 — repository invocation blocked before app execution
+
+[Run #11](https://github.com/sky9662/Madeira/actions/runs/52145794901), source
+`503899890d2f5364af2cfe9d7a2f851654c03683`, passed the actual macOS production
+panel callback and SwiftUI canvas preflight, including the missing-slider-release
+negative control. LLVM, FEX, i386 and all seven runtime components succeeded.
+Earlier failed jobs had the exact zero-step hosted-runner admission annotation;
+failed-job retries retained the successful components without changing inputs.
+
+At 2026-12-28 00:15:33 UTC the run was cancelled on attempt 24. App job
+[161394133087](https://github.com/sky9662/Madeira/actions/runs/52145794901/job/161394133087)
+has no runner name and no steps. Its sole failure annotation is
+`repository invocation blocked`, with no raw details, output summary or text.
+Read-only API checks show the repository is neither disabled nor archived,
+Actions are enabled with all actions allowed, and Build IPA remains active.
+Those checks do not establish the provider's underlying reason. Do not infer a
+billing limit or classify this as another compiler/capacity failure.
+
+The watcher stopped on this different annotation and the artifact-retention
+process stopped with it. No new app or repaired IPA exists; a019671 remains the
+installed checkpoint with the known slider-release defect. Preserve its verified
+artifact, the successful Run #11 components and the clean repair commit. Inspect
+the repository/account Actions notice or obtain provider clarification before
+retrying failed jobs. Do not start a duplicate workflow, weaken checks or use
+verifier-only recovery for changed SwiftUI source. The repaired IPA still needs
+iLoader upgrade, source/data checks and the physical slider release/cancellation
+test before this issue can be marked resolved.
