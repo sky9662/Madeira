@@ -160,6 +160,19 @@ same-account signing appends the existing team suffix; do not invent a fork ID.
 
 ## Verifier-only repair using completed native components
 
+User policy for future work: reuse existing native outputs whose actual inputs,
+source provenance and SDK match. An App-only change should rebuild the current
+App, not rerun every unchanged native stage just to transfer artifacts. Preserve
+successful component evidence, unexpired/integrity-checked artifacts, full App
+preflight, runtime checks, licences and exact-source IPA verification. Native input
+changes require rebuilding their affected components. Never reuse an older IPA
+as evidence that a changed App was built or tested.
+
+The verifier-only mode below has a narrower existing contract and must continue
+rejecting App changes. A separate explicit App-only artifact reuse mode is being
+implemented and tested on `feature/controller-editor-native-reuse`; use that mode
+only after its positive/negative guards and real build have been verified.
+
 If the app compiled and only packaging verification needs repair, dispatch Build IPA
 on the feature branch with `native_run_id` set to the existing completed run (for
 this checkpoint, `51909114102`). This selects one recovery Mac job; the ordinary

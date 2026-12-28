@@ -417,3 +417,18 @@ Keep the actual build SHA independent of later note commits. The original stalle
 request and artifacts are preserved; cancel that request if it becomes cancellable
 to avoid duplicate execution. Run #12 compilation, IPA verification and repaired
 slider physical validation are still pending at this entry.
+
+### Reuse unchanged outputs instead of repeating native scheduling
+
+The user requested that future App-only edits reuse already verified native
+outputs. Run #12 demonstrated the remaining overhead: even a cache hit needs a
+separate hosted Mac job to restore, verify and upload each split component. This
+can repeat runner admission waits despite unchanged native source and recipes.
+
+Reuse must establish the completed donor's immutable same-repository provenance,
+successful components, matching native input set and SDK, and nonexpired intact
+artifacts. Build the current App, execute its full macOS preflight and preserve
+all original runtime/licence/IPA checks. Keep the verifier-only guard unchanged;
+implement a separate tested App-only reuse contract. The CI change belongs on
+its own branch, preserving the two controller-feature PR scopes. Implementation
+and real single-job build evidence are pending, not implied by this policy note.

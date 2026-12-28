@@ -62,6 +62,14 @@ architecture. Selection and gesture state are transient. Preserve locks, normali
 positions, real control shapes and layout/session scale. Alignment uses BCD's 7 pt
 nearest edge/centre algorithm and 80 pt cross-axis proximity, always enabled.
 
+Prefer reusing verified native outputs when a task changes only App code. Check
+immutable donor provenance, successful component jobs, matching native inputs and
+SDK, and intact/unexpired artifacts; rebuild the current App and keep all runtime,
+licence and IPA checks. Do not schedule every unchanged component merely to copy
+it between runs. Rebuild affected components when their actual inputs change.
+The existing verifier-only mode still rejects App changes; App-only reuse needs
+its own tested contract and full App preflight, not a relaxed verifier-only guard.
+
 Before pushing a workflow change, inspect active/queued runs and existing artifacts.
 Follow the push-triggered run; do not dispatch a duplicate or cancel another run.
 Documentation-only commits do not require rebuilding identical inputs. Report the
