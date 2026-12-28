@@ -35,6 +35,29 @@ Keep exact cache keys/source pins, native Xcode/SDK identity checks and early
 component artifact handoffs. New branches may miss caches despite another
 branch's success. Do not restore mismatched architecture or unverified binaries.
 
+## Turing Complete references and applicable lessons
+
+Read-only references were reviewed from `sky9662/Turing-Complete-on-iOS`, main
+`6e0070f65f63b79dd703bf83cb65afd238bbd9c3`: [AGENTS.md](https://github.com/sky9662/Turing-Complete-on-iOS/blob/6e0070f65f63b79dd703bf83cb65afd238bbd9c3/AGENTS.md),
+[Build 4 device results](https://github.com/sky9662/Turing-Complete-on-iOS/blob/6e0070f65f63b79dd703bf83cb65afd238bbd9c3/docs/BUILD4-DEVICE-RESULTS.md),
+[interpreter runtime status](https://github.com/sky9662/Turing-Complete-on-iOS/blob/6e0070f65f63b79dd703bf83cb65afd238bbd9c3/docs/INTERPRETER-RUNTIME.md),
+and [linear texture status](https://github.com/sky9662/Turing-Complete-on-iOS/blob/6e0070f65f63b79dd703bf83cb65afd238bbd9c3/docs/LINEAR-TEXTURE.md).
+Local read-only handoff/diagnostic records dated 2026-11-03/04 and the 2026-11-13
+title-profile follow-up were also reviewed. Private records remain outside Git;
+do not copy device identifiers, game files, saves or private paths into this repo.
+
+| Observed lesson | Madeira application |
+| --- | --- |
+| The source-only framework/fixture pipeline passed native compilation, platform/import/export checks and synthetic oracles; this did not establish commercial game integration. | Keep build, archive verification, installation, editor/device behavior and gameplay/JIT as separate evidence. Check actual Mach-O linkage and platform, not marker strings or filenames alone. |
+| Build 4 validated a fixed synthetic workload on a device; its notes avoid repeating unchanged passed stages or extrapolating that kernel's timings to a game. | Reuse matching native outputs and unaffected regression evidence. Retest changed slider/UIKit behavior and integration boundaries; old-source results cannot prove a new fix. |
+| A November startup failed at graphics-context creation before secondary exceptions. Later owner-confirmed title-profile settings were a scoped workaround, not complete renderer support. | Diagnose the first actual failure and preserve chronology. Do not change memory, JIT, SDK or renderer settings for an unrelated controller/build symptom or port the title workaround into this task. |
+| The texture path had portable and exported-symbol checks while physical GPU validation remained pending. | Host/CI passes cannot fill an untested device requirement. Preserve state-restoration and cancellation boundaries in production tests. |
+| Public CI/releases contain source and synthetic fixtures with notices, not commercial assets or private signing/device material. | Keep phone backups and private records local; preserve licences/pins, official Madeira identity and the existing signing account during upgrade. |
+
+These are applicability notes, not a claim that every historical private Turing
+build log was recovered or its runtime/JIT work should be imported. BCD's Run #64
+Turing-guard classification remains independently recorded above.
+
 ## Madeira controller editor evidence
 
 2026-12-26, before initial CI: WSL Swift 6.4.2 compiled and executed the production

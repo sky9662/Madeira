@@ -6,6 +6,11 @@ applicable lessons from sky9662/bcd-games Run #66, source
 `2fa14a0b1fcdd983f51897ff425e5f2c2ecdf917`. Read those documents again when upgrading
 upstream. Update the failure ledger after each new failure or confirmed fix.
 
+The CI lessons also distinguish Turing Complete's public source/fixture and
+device evidence from its older title-specific compatibility records. Review
+their linked applicability section; do not import game assets, private records,
+renderer/JIT features or unrelated compatibility work into this editor task.
+
 The selection/gesture port lives on `feature/controller-editor-enhancements`.
 Keep opposite-side panel placement on `feature/controller-editor-panel-placement`
 as a separate, stacked PR until the first feature is merged. Keep `main` identical to official
