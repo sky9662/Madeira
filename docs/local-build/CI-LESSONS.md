@@ -441,6 +441,32 @@ request and artifacts are preserved; cancel that request if it becomes cancellab
 to avoid duplicate execution. Run #12 compilation, IPA verification and repaired
 slider physical validation are still pending at this entry.
 
+### Run #13 — runner admission, followed by legacy donor expiry
+
+The single-job App-only [Run #13](https://github.com/sky9662/Madeira/actions/runs/52248858656),
+source `f89f7607e1f6509e8465bce1bc2c971918d7d047`, never acquired a Mac.
+Job 161575168815 executed no steps and was cancelled with the exact hosted-runner
+admission annotation. The App-only path therefore has no real Mac build/IPA proof
+from this run; its local guard/archive tests are separate evidence.
+
+By the 2026-12-28 10:18 UTC check, the old Run #10 i386 and LLVM donor artifacts
+were absent from the API inventory after their 08:10:46 and 09:42:17 UTC expiry.
+Do not rely only on filtering `expired=true`: deleted expired artifacts may no
+longer be returned at all. Requiring all ten artifacts correctly makes that donor
+ineligible. Never bypass the complete-set/expiry/SDK check to retry App-only mode.
+
+The zero-step runner failure preceded expiry; expiry is the later reason that the
+same donor can no longer be retried. The user was notified, and normal Run #12 at
+unchanged source `fdb7f358d6c7bbc1c34b2551641166da8ac5d6cf` was resumed as attempt 9.
+Only i386, dock, zink and kosmickrisp needed another runner; successful plan, LLVM,
+FEX and four runtime jobs were retained. All four failed-job annotations were
+individually checked for the exact capacity failure before rerunning the set.
+
+The new CI branch retains future native artifacts for 30 days. This does not
+extend old artifacts or alter Run #12's already-selected older workflow. Record
+the actual new artifact expiry rather than assuming a retention change applied
+retroactively. Continue five-minute background checks without model sleep loops.
+
 ### Reuse unchanged outputs instead of repeating native scheduling
 
 The user requested that future App-only edits reuse already verified native
