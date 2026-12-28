@@ -646,3 +646,12 @@ hash, local verification and new-source iLoader/device result are not yet claime
 Later documentation commits do not change this actual build source or require a
 rebuild. Run #12's old native expiry is unchanged; Run #15 contains only an IPA
 artifact and must not be treated as a new complete native-artifact donor.
+
+Independent download completed at 2026-12-28 23:39:59 UTC. The outer ZIP digest
+matches the API value and ZIP CRC passed. The actual IPA is 288366323 bytes,
+SHA256 `4ac2307a7809c109363e7eb0663058011b2b248ead48edd02ef0da39771646e2`.
+Exact build source, original `com.willfaust.madeora` identity, version 0.3.13,
+actual ARM64 editor/panel/native TrackingSlider code in Madeira.debug.dylib,
+runtime payload and licences passed independent verification. A fresh 837-file
+backup preceded iLoader import; new-source installation and physical behavior
+are separate pending gates at this entry.

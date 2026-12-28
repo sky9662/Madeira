@@ -208,6 +208,13 @@ only after its positive/negative guards and real build have been verified.
 
 ### Explicit App-only build
 
+The first complete real Mac validation of this path is Run #15 (52400232373),
+source `e5a9e0595adc2c5db1e0fb67406b4fd33d2b56a5`, attempt 2. It reused Run #12
+and passed full preflight, verified restoration, actual current App compilation
+and all IPA gates. The independent payload hash/expiry are in CI-LESSONS.md.
+This proves the build path, not physical slider behavior. Run #15 uploads only
+an IPA, so future native reuse still needs a complete eligible native donor.
+
 Dispatch Build IPA on the CI reuse branch with `native_run_id` set to a completed
 same-repository native donor and `native_reuse_mode=app-only`. The default remains
 `verifier-only`; an empty donor still uses the normal split pipeline. The App-only
