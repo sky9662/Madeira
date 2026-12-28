@@ -6416,11 +6416,81 @@ extension ControlAction {
     }
 }
 
+/// Own the slider's actual tracking lifecycle: a competing SwiftUI drag can reset
+/// before the slider ends, moving the panel away from the finger mid-edit.
+private struct ControlEditorSizeSlider: UIViewRepresentable {
+    @Binding var value: Double
+    let onEditingChanged: (Bool) -> Void
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeCoordinator() -> Coordinator { Coordinator(value: $value) }
+
+    func makeUIView(context: Context) -> TrackingSlider {
+        let slider = TrackingSlider()
+        slider.minimumValue = 0.5
+        slider.maximumValue = 3
+        slider.accessibilityLabel = "Selected controls size"
+        slider.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)), for: .valueChanged)
+        return slider
+    }
+
+    func updateUIView(_ slider: TrackingSlider, context: Context) {
+        context.coordinator.value = $value
+        slider.trackingChanged = onEditingChanged
+        slider.isEnabled = isEnabled
+        // The control owns its thumb while tracking. Model updates must not
+        // feed rounded/clamped group averages back into the active touch.
+        if !slider.isTracking { slider.value = Float(value) }
+    }
+
+    static func dismantleUIView(_ slider: TrackingSlider, coordinator: Coordinator) {
+        slider.finishTracking()
+    }
+
+    final class Coordinator: NSObject {
+        var value: Binding<Double>
+        init(value: Binding<Double>) { self.value = value }
+        @objc func changed(_ slider: UISlider) { value.wrappedValue = Double(slider.value) }
+    }
+
+    final class TrackingSlider: UISlider {
+        var trackingChanged: ((Bool) -> Void)?
+        private var placementFrozen = false
+
+        override func beginTracking(_ touch: UITouch, with event: UIEvent?) -> Bool {
+            if !placementFrozen {
+                placementFrozen = true
+                trackingChanged?(true)
+            }
+            // UISlider may change its value in super.beginTracking. Freeze the
+            // placement first, before that value can resize the controls.
+            let accepted = super.beginTracking(touch, with: event)
+            if !accepted { finishTracking() }
+            return accepted
+        }
+
+        override func endTracking(_ touch: UITouch?, with event: UIEvent?) {
+            super.endTracking(touch, with: event)
+            finishTracking()
+        }
+
+        override func cancelTracking(with event: UIEvent?) {
+            super.cancelTracking(with: event)
+            finishTracking()
+        }
+
+        func finishTracking() {
+            guard placementFrozen else { return }
+            placementFrozen = false
+            trackingChanged?(false)
+        }
+    }
+}
+
 /// The existing editor's compact size row, for a selection. No extra toolbar mode.
 struct GroupMappingPanel: View {
     let screen: CGSize
     @ObservedObject private var m = TouchControlsModel.shared
-    @GestureState private var resizing = false
 
     private func sliderTrackingChanged(_ tracking: Bool) {
         m.editor.setPanelResizing(tracking, controls: m.controls)
@@ -6443,13 +6513,9 @@ struct GroupMappingPanel: View {
             Text("\(m.editor.selection.count) selected").font(.subheadline)
             HStack(spacing: 8) {
                 Text("Size").font(.subheadline)
-                Slider(value: Binding(get: { average }, set: { m.resizeSelection(to: $0) }), in: 0.5...3,
-                       onEditingChanged: sliderTrackingChanged)
-                    // Slider may omit its ending callback when tracking is cancelled.
-                    // GestureState also resets on cancellation, releasing the frozen geometry.
-                    .simultaneousGesture(DragGesture(minimumDistance: 0)
-                        .updating($resizing) { _, on, _ in on = true })
-                    .onChange(of: resizing) { _, on in sliderTrackingChanged(on) }
+                ControlEditorSizeSlider(value: Binding(get: { average }, set: { m.resizeSelection(to: $0) }),
+                                        onEditingChanged: sliderTrackingChanged)
+                    .frame(maxWidth: .infinity)
                     .disabled(chosen.isEmpty)
                     .accessibilityLabel("Selected controls size")
                 Text("\(Int((average * 100).rounded()))%")

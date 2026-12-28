@@ -62,9 +62,11 @@ restore quarantined files, strip runtime files or silently use the older IPA.
 The user resolved the block and iLoader successfully installed a019671; installed
 source and unchanged layout hashes were verified. Direct-on-button single/group
 pinch and continuous single-panel midpoint crossing passed device observation.
-Device testing exposed a stale group-panel resize snapshot after slider release;
-the GestureState cleanup repair needs a fresh normal IPA and physical validation.
-Old-source device results do not validate later repairs.
+Device testing exposed a stale group-panel resize snapshot after slider release.
+Run #12 built the GestureState cleanup, but its physical test exposed premature
+release while a finger was still on the slider. The subsequent native UISlider
+tracking repair requires its own App build and physical held-contact validation.
+Old-source device results do not validate later repairs; see the latest ledger entry.
 
 Run #11, source `503899890d2f5364af2cfe9d7a2f851654c03683`, passed macOS
 preflight and all native components, but its app job was blocked before executing
@@ -82,7 +84,9 @@ the page confirmed Actions Enabled. A fresh normal Run #12 (52227973515), source
 `fdb7f358d6c7bbc1c34b2551641166da8ac5d6cf`, was accepted and created real jobs.
 Its app source matches 5038998; the intervening commit changed documentation only.
 Do not infer quota exhaustion from a zero paid budget alone or change billing.
-Track the new run; its IPA and repaired-source device results remain pending.
+Run #12 later succeeded and its exact-source IPA was installed with current data
+preserved. That build success did not establish the slider repair: physical testing
+failed during continuous tracking. Preserve that distinction in all handoffs.
 
 Follow [CONTRIBUTING.md](CONTRIBUTING.md): sign off commits (`git commit -s`), preserve
 all copyright/licence notices and Madeira's Converter Exception. Reused BCD Material

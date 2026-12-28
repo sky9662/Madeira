@@ -519,3 +519,41 @@ Do not change OS policy, omit files, or restore an older test layout over the
 user's current settings to work around this error. The corrected backup completed
 with 837 files, including six root JSON configuration files. Compare the fresh
 pre/post-upgrade data, since the user may have changed it during long CI waits.
+
+### Run #12 physical follow-up — early group-slider placement release
+
+At 2026-12-28 20:31 UTC iLoader completed the same-account upgrade to the exact
+Run #12 source `fdb7f358d6c7bbc1c34b2551641166da8ac5d6cf`. InstallationProxy
+confirmed the source. All 837 backed-up files and six root configuration files
+were byte-identical after upgrade, before opening the App. These checks establish
+installation/data preservation, not the slider's behavior.
+
+On the iPhone 13 Pro Max, iOS 27.2.1, the two-member cross-half selection exposed
+another failure. During enlargement from about 168% to 268%, the panel switched
+from upper-right to lower-right before the contact ended. Shrinking in reverse
+also switched corners while the contact was still down. Native HID captures
+were taken before releasing the touch, so these are tracking failures rather
+than expected release-time repositioning. The earlier GestureState workaround
+is not a verified fix. Keep its successful compilation distinct from this failure.
+
+Replace the competing SwiftUI drag with a small native UISlider representable for
+the group size row. Freeze before super.beginTracking can emit a value change;
+release after super.endTracking, on cancelTracking, on rejected tracking and on
+representable teardown. Keep selection, locks, scale limits, panel geometry and
+layout persistence unchanged. Do not feed the model's rounded/clamped group
+average back into the thumb while UISlider is tracking.
+
+The earlier compiled callback fixture could detect a missing release but could
+not exercise the recognizer that released too early. Extend it by compiling the
+production native subclass against a lifecycle test double: assert initial-value
+ordering, continuous updates, final-value ordering, cancellation, rejection,
+teardown and repeated ending. Negative controls must reject missing freeze,
+early release, missing end and missing cancel. WSL passed these focused tests,
+the existing selection/alignment/pinch suite and IPA-verifier regressions. The
+test double is not UIKit evidence: require a real Mac App build and physical
+grow/shrink/held-contact/cancellation tests on the new source before delivery.
+
+This repair changes App Swift and its focused host test only. Prefer the explicit
+App-only pipeline with completed Run #12 native outputs, after fresh full-set,
+source/input, SDK, digest and expiry checks. The old one-day native retention
+still applies to that donor; never retry it after a required artifact expires.

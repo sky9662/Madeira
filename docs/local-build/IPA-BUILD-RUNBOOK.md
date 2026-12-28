@@ -184,6 +184,12 @@ need an absolute extended-length backup path. Preserve the names, verify backup
 completion, and compare all current root configuration hashes before opening the
 upgraded App. Do not assume the older testing fixture is still the user's current data.
 
+Run #12's exact-source iLoader upgrade preserved all 837 current files, but the
+physical group-slider tracking test failed: the panel changed corners before
+finger release in both grow and shrink directions. The native UISlider follow-up
+must have its own App-only build and held-contact/cancellation device evidence.
+See the latest ledger entry; a host callback pass does not prove gesture lifetime.
+
 User policy for future work: reuse existing native outputs whose actual inputs,
 source provenance and SDK match. An App-only change should rebuild the current
 App, not rerun every unchanged native stage just to transfer artifacts. Preserve

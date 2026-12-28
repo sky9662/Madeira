@@ -238,10 +238,16 @@ group_geometry = ('enum GroupMappingPanel {\n'
                   + '\n}\n')
 group_panel = function(content, 'struct GroupMappingPanel: View {')
 tracking_callback = function(group_panel, 'private func sliderTrackingChanged(_ tracking: Bool)')
-assert '@GestureState private var resizing = false' in group_panel
-assert '.updating($resizing) { _, on, _ in on = true }' in group_panel
-assert '.onChange(of: resizing) { _, on in sliderTrackingChanged(on) }' in group_panel
+size_slider = function(content, 'private struct ControlEditorSizeSlider: UIViewRepresentable {')
+native_slider = function(size_slider, 'final class TrackingSlider: UISlider {')
+slider_teardown = function(size_slider, 'static func dismantleUIView(').split('{', 1)[1][:-1]
+assert 'ControlEditorSizeSlider(value:' in group_panel
+assert '@GestureState' not in group_panel and '.simultaneousGesture' not in group_panel
 assert 'onEditingChanged: sliderTrackingChanged' in group_panel
+assert 'slider.trackingChanged = onEditingChanged' in size_slider
+assert 'if !slider.isTracking { slider.value = Float(value) }' in size_slider
+assert 'slider.isEnabled = isEnabled' in size_slider
+assert '#selector(Coordinator.changed(_:)), for: .valueChanged' in size_slider
 editor_tests = r'''
 final class EditorControls {
     static let shared = EditorControls()
@@ -362,18 +368,95 @@ groupEditor.controls[0].scale = 3; groupEditor.controls[1].scale = 3
 require(GroupMappingPanel.frame(screen: panelScreen, controls: groupEditor.controls,
     editor: groupEditor.editor, sizeScale: groupEditor.sizeScale) == groupFrame,
         "the actual group panel stays fixed while its slider changes sizes")
-// A cancelled Slider can omit onEditingChanged(false). Exercise the production
-// callback invoked by the GestureState reset, without resetting the selection.
+// Native cancellation/teardown calls this callback without changing selection.
 sliderTrackingChanged(false)
 require(GroupMappingPanel.frame(screen: panelScreen, controls: groupEditor.controls,
     editor: groupEditor.editor, sizeScale: groupEditor.sizeScale) != groupFrame,
-        "gesture reset releases slider placement even without Slider's ending callback")
+        "ending tracking releases slider placement without changing selection")
 require(groupEditor.editor.selection == [groupLeft.id, groupRight.id],
         "slider cancellation keeps the edited group selected")
 sliderTrackingChanged(true)
 sliderTrackingChanged(false)
 require(groupEditor.editor.panelResizeControls == nil,
         "normal and repeated slider releases are safe")
+// Compile the production UISlider subclass against a lifecycle test double.
+// This checks event ordering, not UIKit gesture recognition: a real App build
+// and physical held-contact tests remain independent required gates.
+class UITouch {}
+class UIEvent {}
+class UISlider {
+    var acceptsTouch = true
+    var onBegin: (() -> Void)?
+    var onEnd: (() -> Void)?
+    var onCancel: (() -> Void)?
+    func beginTracking(_ touch: UITouch, with event: UIEvent?) -> Bool {
+        onBegin?(); return acceptsTouch
+    }
+    func endTracking(_ touch: UITouch?, with event: UIEvent?) { onEnd?() }
+    func cancelTracking(with event: UIEvent?) { onCancel?() }
+}
+''' + native_slider + r'''
+func dismantleSlider(_ slider: TrackingSlider) {
+''' + slider_teardown + r'''
+}
+func currentGroupFrame() -> CGRect {
+    GroupMappingPanel.frame(screen: panelScreen, controls: groupEditor.controls,
+        editor: groupEditor.editor, sizeScale: groupEditor.sizeScale)
+}
+let slider = TrackingSlider(), touch = UITouch()
+var lifecycle: [Bool] = []
+slider.trackingChanged = { on in lifecycle.append(on); sliderTrackingChanged(on) }
+groupEditor.controls = [groupLeft, groupRight]
+let beforeTracking = currentGroupFrame()
+slider.onBegin = {
+    require(groupEditor.editor.panelResizeControls != nil,
+            "native tracking freezes before the first UISlider value update")
+    groupEditor.controls[0].scale = 3; groupEditor.controls[1].scale = 3
+    require(currentGroupFrame() == beforeTracking,
+            "initial UISlider value update cannot move the panel")
+}
+require(slider.beginTracking(touch, with: nil), "native slider accepts tracking")
+for scale in [2.0, 2.5, 3.0] {
+    groupEditor.controls[0].scale = scale; groupEditor.controls[1].scale = scale
+    require(currentGroupFrame() == beforeTracking,
+            "native tracking stays frozen through continuous value updates")
+}
+slider.onEnd = {
+    require(groupEditor.editor.panelResizeControls != nil,
+            "the final UISlider value update happens before releasing placement")
+}
+slider.endTracking(touch, with: nil)
+require(currentGroupFrame() != beforeTracking && groupEditor.editor.panelResizeControls == nil,
+        "native release reevaluates the panel corner")
+require(lifecycle == [true, false], "native tracking emits one balanced begin/end pair")
+require(groupEditor.editor.selection == [groupLeft.id, groupRight.id],
+        "native slider release retains the group selection")
+slider.onEnd = nil
+slider.endTracking(nil, with: nil)
+dismantleSlider(slider)
+require(lifecycle == [true, false], "repeated end and teardown do not release another edit")
+
+// Interrupted contacts, rejected touches and removal release the same snapshot.
+slider.onBegin = nil
+require(slider.beginTracking(touch, with: nil), "a second touch starts normally")
+slider.onCancel = {
+    require(groupEditor.editor.panelResizeControls != nil,
+            "native cancellation still owns the current placement")
+}
+slider.cancelTracking(with: nil)
+require(groupEditor.editor.panelResizeControls == nil,
+        "native cancellation releases placement")
+slider.acceptsTouch = false
+require(!slider.beginTracking(touch, with: nil) && groupEditor.editor.panelResizeControls == nil,
+        "a rejected native touch releases its initial snapshot")
+slider.acceptsTouch = true
+require(slider.beginTracking(touch, with: nil), "tracking can resume after cancellation")
+dismantleSlider(slider)
+require(groupEditor.editor.panelResizeControls == nil && lifecycle == [true, false, true, false, true, false, true, false],
+        "removing the native slider ends tracking exactly once")
+require(groupEditor.editor.selection == [groupLeft.id, groupRight.id],
+        "native cancellation and teardown retain the selection")
+
 groupEditor.editor.beginDrag(groupLeft.id, controls: groupEditor.controls)
 require(GroupMappingPanel.frame(screen: panelScreen, controls: groupEditor.controls,
     editor: groupEditor.editor, sizeScale: groupEditor.sizeScale).minX >= 400,
@@ -461,9 +544,27 @@ with tempfile.TemporaryDirectory(prefix='madeira-presets-') as tmp:
     subprocess.run([os.environ.get('SWIFTC', 'swiftc'), str(app / 'ControlEditorPanelLayout.swift'), str(src), '-o', str(exe)], check=True)
     missing_release = subprocess.run([str(exe)], capture_output=True, text=True)
     assert missing_release.returncode != 0 and (
-        "FAIL: gesture reset releases slider placement even without Slider's ending callback"
+        "FAIL: ending tracking releases slider placement without changing selection"
         in missing_release.stdout), 'the missing-release negative control must reject stale placement'
     print('PASS: missing slider-release negative control')
+    # The old host fixture could not detect an early SwiftUI gesture reset.
+    # Mutate the real native lifecycle methods to prove the new gates catch it.
+    for name, old, new, failure in (
+        ('missing native freeze', 'trackingChanged?(true)', '// no freeze',
+         'native tracking freezes before the first UISlider value update'),
+        ('early native release', 'return accepted', 'finishTracking(); return accepted',
+         'native tracking stays frozen through continuous value updates'),
+        ('missing native end', 'super.endTracking(touch, with: event)\n            finishTracking()',
+         'super.endTracking(touch, with: event)', 'native release reevaluates the panel corner'),
+        ('missing native cancellation', 'super.cancelTracking(with: event)\n            finishTracking()',
+         'super.cancelTracking(with: event)', 'native cancellation releases placement'),
+    ):
+        assert original.count(old) == 1, name
+        src.write_text(original.replace(old, new))
+        subprocess.run([os.environ.get('SWIFTC', 'swiftc'), str(app / 'ControlEditorPanelLayout.swift'), str(src), '-o', str(exe)], check=True)
+        rejected = subprocess.run([str(exe)], capture_output=True, text=True)
+        assert rejected.returncode != 0 and 'FAIL: ' + failure in rejected.stdout, name
+    print('PASS: native slider freeze/order/cancellation negative controls')
 
 # ---------------------------------------------------------------- Part B
 gamepad = (app / 'GamepadInput.swift').read_text()
