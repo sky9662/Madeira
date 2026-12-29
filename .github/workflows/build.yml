@@ -72,6 +72,8 @@ jobs:
           python3 tests/host/check-controller-editor-ipa.py
       - name: Verify pinned Metal Shader Converter before native builds
         run: bash build/madeira-d3d12/deps.sh
+      - name: Check per-game touchscreen mouse switch
+        run: python3 tests/host/check-per-game-touch-mouse.py
       - name: Check shell function definitions precede their calls
         run: |
           python3 tests/host/check-sh-functions-defined-first.py --self-test
