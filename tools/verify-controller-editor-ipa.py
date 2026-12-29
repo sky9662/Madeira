@@ -100,6 +100,6 @@ if __name__ == '__main__':
     parser.add_argument('ipa', type=Path)
     parser.add_argument('--source', required=True)
     parser.add_argument('--bundle-id', default='com.willfaust.madeora')
-    parser.add_argument('--version', default='0.3.13')
+    parser.add_argument('--version', default='0.3.30')
     args = parser.parse_args()
     print(json.dumps(verify(args.ipa, args.source, args.bundle_id, args.version), indent=2))
