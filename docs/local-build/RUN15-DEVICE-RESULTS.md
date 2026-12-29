@@ -105,3 +105,10 @@ tracked document preserves the material results and limitations.
 Documentation and branch/test-hook cleanup do not change App/native inputs and
 must not start another build. Run #15 is IPA-only; it does not refresh Run #12's
 native expiry or become a complete native-artifact donor.
+
+## Later owner report and PR preparation
+
+The owner has now accepted 0.3.13 manual behavior and requested PR preparation.
+The precise recontact observation and later 0.3.30 source integration are recorded
+in [PR-PREPARATION.md](PR-PREPARATION.md). Earlier pending-status paragraphs above
+are historical; the unexplained HID probe is retained rather than relabelled.

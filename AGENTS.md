@@ -1,5 +1,16 @@
 # Madeira controller editor development
 
+## Current PR preparation after owner acceptance
+
+See [the current PR preparation record](docs/local-build/PR-PREPARATION.md).
+The owner accepted the installed 0.3.13 editor in manual use and requested PR
+preparation. Both clean feature branches are now integrated with official 0.3.30
+and pass host regressions; current-head Mac CI and device checks are still pending.
+The installed IPA/build-tooling checkpoint below remains 0.3.13. Keep these sources
+and evidence separate. The existing advanced `env.MADEIRA_TOUCH_MOUSE = 0` setting
+answers the new touchscreen-mouse question; a friendly per-game UI would be a
+separate feature, not part of the two editor PRs. No official PR has been opened.
+
 ## Latest delivery checkpoint — Run #15
 
 Read [the installed-source device results](docs/local-build/RUN15-DEVICE-RESULTS.md)

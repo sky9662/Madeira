@@ -682,3 +682,16 @@ Official main advanced to 0.3.30 during the task. Fork main was fast-forwarded t
 as a feature build. Keep the tested 0.3.13 cutoff explicit. Revisit upstream/native
 input changes before integration; do not claim newer-version compatibility from
 an old IPA, and do not relax donor provenance/SDK/digest/expiry guards.
+
+### Owner acceptance and 0.3.30 feature PR preparation
+
+The [PR preparation record](PR-PREPARATION.md) distinguishes the user's accepted
+0.3.13 manual recontact behavior from the different, unexplained HID continuation
+probe. The clean branches now merge official 0.3.30 while preserving both editor
+cleanup and upstream slide cancellation. Compiled actual-lifetime callbacks and
+missing-cleanup negative controls, all three feature host suites, official slide
+batches and workflow lint pass. A negative fixture must replace removed Swift
+statements with a valid no-op, avoiding `; ;` compiler errors masquerading as a
+behavioral failure. Current-head macOS App/IPA/device checks remain unperformed.
+Update strict IPA versions when adapting the fork-only 0.3.13 tooling; changed
+upstream native pins invalidate the old whole-donor path. Do not rebuild notes.
