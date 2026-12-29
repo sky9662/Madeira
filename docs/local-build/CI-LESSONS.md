@@ -1,5 +1,32 @@
 # Persistent Madeira CI lessons
 
+## Run #17 — native progress and reviewed runner retry budget
+
+Run [#17](https://github.com/sky9662/Madeira/actions/runs/52457077030) continues at
+immutable build source `65e0aabdfa9af52faabfd8684f47748e9501b115` (0.3.30).
+At the 2026-12-29 19:43 UTC review, attempt 41 had successful plan, LLVM, FEX,
+i386, MoltenVK, Zink, Mesa D3D12, KosmicKrisp and Vulkan PE results. Eight native
+artifacts remain present, with matching source/digests and January 28 expiry.
+Only Dock and Windows runtime jobs remain unsuccessful; App compilation and a
+new IPA/device result have not happened. Preserve these completed jobs/artifacts.
+
+The watcher stopped at its initial cumulative 40-retry review boundary, rather
+than issuing unlimited requests. A fresh check of both remaining job annotations
+confirmed the exact hosted-runner admission message, no runner and zero steps.
+There is no compiler log to fix for these two failures. After this evidence-based
+review, a bounded additional ten failed-job retries is appropriate at the same
+source/run. Continue to stop for any different failure, conflicting active run
+or exhausted review boundary. Do not rerun the whole workflow or change inputs,
+runner labels, SDK, permissions or billing to address allocation failures.
+
+The earlier tool-owned watcher disappeared during a session interruption. After
+verifying that no watcher process remained, it was restored once as a hidden
+detached process. A Windows Python venv launcher and its child are one process
+pair, not duplicate polling. Count all successful retry-request events across
+process restarts; do not take max(retry), since each process starts its counter
+at zero. Preserve the cumulative reviewed limit and 300-second polling interval.
+Subsequent documentation commits do not change the actual build source above.
+
 ## 0.3.30 touchscreen-mouse integration preflight
 
 The independent feature branch `feature/per-game-touch-mouse-toggle` (`42d06af`)
