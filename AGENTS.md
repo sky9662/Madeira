@@ -1,5 +1,17 @@
 # Madeira controller editor development
 
+## Latest delivery checkpoint — Run #15
+
+Read [the installed-source device results](docs/local-build/RUN15-DEVICE-RESULTS.md)
+alongside the runbook and ledger. Run #15's exact 0.3.13 IPA is independently
+verified and installed via iLoader with all 837 backed-up files preserved. The
+native slider tracking/release repair passed physical observation. A one-finger
+pinch-continuation HID probe remains unresolved and needs human-touch confirmation;
+do not report all gestures passed. Clean feature-only review branches are pushed.
+Fork main now matches official 0.3.30, but this IPA and the reviewed feature source
+remain on the tested 0.3.13 baseline. Latest-upstream integration/build/device checks
+remain pending before official submission. Do not rebuild for these notes alone.
+
 ## Build documentation entry point for every agent
 
 Start at this repository-root file before any IPA task. Read the following tracked

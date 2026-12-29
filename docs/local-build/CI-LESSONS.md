@@ -655,3 +655,30 @@ actual ARM64 editor/panel/native TrackingSlider code in Madeira.debug.dylib,
 runtime payload and licences passed independent verification. A fresh 837-file
 backup preceded iLoader import; new-source installation and physical behavior
 are separate pending gates at this entry.
+
+### Run #15 — installation, physical slider proof and unresolved HID handoff
+
+The [installed-source result](RUN15-DEVICE-RESULTS.md) records the exact IPA hash,
+837-file unchanged upgrade, new-source held slider grow/shrink/release observations,
+Home interruption/resume, saved group geometry and nine real PR evidence frames.
+The repair is now physically observed; old Run #12 remains failed. A one-finger
+pinch continuation probe changes size under USB HID despite the reported lift.
+Its cause is unconfirmed; human-touch confirmation is pending. Host positional
+handoff tests and CI success cannot prove that UIKit touch lifecycle passed.
+Do not fix a presumed App fault or rebuild solely to hide uncertain test-tool input.
+
+Saved edge-clamp verification must allow BCD's legal inward 7 pt snap, rather than
+requiring an exact normalized 0.03. All other member offsets/scale ratios and the
+unchanged controls still need assertions. Use explicit UTF-8 when reading backups
+on Windows, and exclude upstream's regenerated UUIDs only where appropriate.
+
+Two clean stacked review branches exclude recovery/reuse/packaging and operational
+notes; the selection PR retains just its needed test invocation in the existing
+preflight. Verify three-dot scope and App/test byte equivalence after cleanup.
+Documentation/branch cleanup does not require a new App build.
+
+Official main advanced to 0.3.30 during the task. Fork main was fast-forwarded to
+10e871f, and its incidental push-triggered Run #16 was cancelled rather than treated
+as a feature build. Keep the tested 0.3.13 cutoff explicit. Revisit upstream/native
+input changes before integration; do not claim newer-version compatibility from
+an old IPA, and do not relax donor provenance/SDK/digest/expiry guards.

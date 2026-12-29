@@ -252,3 +252,19 @@ build/runtime verifiers. The normal mode remains available with an empty input.
 Xcode Debug builds may put app code in a directly loaded Madeira.debug.dylib.
 Verify actual Mach-O linkage and that dylib's code, rather than expecting every
 Swift type name inside the small main loader or accepting arbitrary bundle strings.
+
+## Run #15 installed-source checkpoint
+
+The [device result and clean-branch record](RUN15-DEVICE-RESULTS.md) is the current
+entry for the independently verified and iLoader-installed 0.3.13 IPA. Read its
+bounded passes and unresolved one-finger HID probe before resuming device work.
+All 837 fresh pre/post upgrade files matched; later editing changed only the two
+dedicated test buttons' geometry, with the other 18 controls and other backed-up
+documents preserved. Never restore an old fixture over current user data.
+
+Nine original real-device PR frames and their captions/hashes are retained locally.
+These are evidence for the recorded 0.3.13 source, not a general gesture, gameplay
+or newest-upstream pass. Fork main is now official 0.3.30; integration/build/device
+validation of the feature branches on that newer baseline is still pending.
+Avoid moving an installed-source label merely because main or documentation moved.
+No new binary is needed for notes or the minimal clean-PR regression hook.
