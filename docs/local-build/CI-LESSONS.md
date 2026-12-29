@@ -1,5 +1,40 @@
 # Persistent Madeira CI lessons
 
+## 0.3.30 touchscreen-mouse integration preflight
+
+The independent feature branch `feature/per-game-touch-mouse-toggle` (`42d06af`)
+adds a default-On, per-game, immediate touchscreen-mouse preference. The fork CI
+branch merges official 0.3.30 and both reviewed editor features for combined tests.
+The official editor PR heads remain unchanged; no new toggle PR/device pass yet.
+
+Preserve both upstream VPN extension signing and source stamping when resolving
+package-ipa.sh's merge. Update the strict IPA version and its tied regression
+fixtures together to 0.3.30. Read actual new native pins: FEX `2c82c74`, Wine
+`eac9934`, DXMT `759cc8d`. Old Run #12/15 artifacts cannot prove or supply this
+new native build. Normal matching component caches remain valid when inputs match.
+The canonical CI branch is now an explicitly trusted donor branch for future
+complete runs, retaining all repository/SDK/job/digest/expiry/input guards.
+The single existing UI string catalog is explicitly eligible for App-only reuse;
+arbitrary App resources remain rejected. Verifier-only mode still rejects catalog
+edits, and native-contract paths take precedence over every App allowlist entry.
+
+The new regression and six existing focused suites pass locally. Broader tests
+were compared with a fresh archive of untouched official `10e871f`: long-press
+extraction fails identically on missing static extraAction, and catalog validation
+fails identically on existing stale keys/interpolation. These are baseline test
+issues, not passes or grounds to modify unrelated input behavior. Wine-specific
+mouse-pointer-own is unavailable locally without the submodule. Keep full real
+Mac preflight and device checks; host stubs and parser success do not replace them.
+New test geometry imports CoreGraphics conditionally, applying Run #1's lesson.
+
+The first combined local preflight passed 15 suites but failed the strict IPA
+fixture's global MARKETING_VERSION assertion: the main App is 0.3.30, while the
+new MadeiraTunnel target legitimately remains 0.3.12 upstream. Check the main
+App's Debug/Release configurations selected by its exact Info.plist, rather than
+forcing unrelated target versions to match. Wrong/missing main App configuration
+negative controls must still fail. Do not change upstream extension versions to
+satisfy an overbroad test, or remove the real IPA's strict version check.
+
 Read [the runbook](IPA-BUILD-RUNBOOK.md) before changes/builds. Keep this file in
 every future development branch and update it with evidence after new failures.
 

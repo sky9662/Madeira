@@ -1,0 +1,50 @@
+# Per-game touchscreen mouse
+
+Feature-only branch: `feature/per-game-touch-mouse-toggle`, source `42d06af`,
+based on official 0.3.30 `10e871f`. It is independent of editor PRs #763/#764.
+The fork's `feature/controller-editor-native-reuse` integrates all three for testing.
+No new official PR has been submitted for this toggle.
+
+Game page > Controls and the in-game Mouse & pointer / Mouse & keyboard sections
+have a Touchscreen mouse switch. On permits screen mouse input in all pointer
+modes; Off disables it immediately. The optional `LibraryEntry.touchMouse` key
+preserves old library decoding with an On default. Each game stores its own value.
+The runtime gate reads the active session value on each gesture. Hardware input
+and virtual controls remain on their original paths. Outside library sessions,
+the existing environment policy remains in effect.
+
+Policy changes cancel screen-only held/pending gestures, invalidate delayed
+callbacks and swallow existing contacts until they lift. Re-enabling requires a
+fresh touch, preventing an old drag from resuming or a queued click from firing.
+
+## Host evidence
+
+The production-code regression `tests/host/check-per-game-touch-mouse.py` compiles
+actual persistence/setter, gate, touch filtering and cancellation methods against
+small UIKit/input stubs in Swift 6. It covers old-file decoding, independent game
+values and JSON round trips, live gating across mode/overlay combinations, legacy
+environment behavior, queued presses, held left/right/middle buttons, idempotent
+cancellation, rapid re-enable, Pencil contacts and press-transport ownership.
+Conditional CoreGraphics imports preserve Darwin geometry overlays.
+
+That suite, hunt-game-fingers, hunt-touch-feel, touch-cursor, touch-gamepad,
+touch-rapid and hunt-library-save pass under WSL. Swift parser and diff checks pass.
+The broader long-press fixture fails on a missing extracted static extraAction
+method; the translations check reports pre-existing stale keys/interpolation
+problems. Both fail identically on untouched official `10e871f`. New strings cover
+all six existing translation languages and are checked separately. The
+mouse-pointer-own test cannot run locally without its Wine submodule. Preserve
+these limits instead of changing unrelated production code or calling them passes.
+
+## Remaining delivery gates
+
+A real current-source Xcode App build, independently verified retained IPA, fresh
+same-account iLoader backup/upgrade and phone checks are pending. Test all modes
+while a game runs, Off/On while dragging and with pending tap/hold, controller
+buttons while Off, hardware input where available, and game A Off / game B On
+across switching and App relaunch. Do not infer device behavior from host stubs.
+Run #15's installed 0.3.13 IPA does not contain this toggle.
+
+Changed 0.3.30 native pins invalidate the old 0.3.13 whole-donor path. Use matching
+component caches in a normal build; retain its outputs for later App-only reuse.
+Keep this build tooling and operational record out of all feature PR diffs.

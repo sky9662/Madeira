@@ -1,5 +1,30 @@
 # Madeira controller editor development
 
+## Current separate feature — per-game touchscreen mouse
+
+The user requested a live per-game touchscreen-mouse switch after submitting the
+two editor PRs. Keep it independent on
+[`feature/per-game-touch-mouse-toggle`](https://github.com/sky9662/Madeira/tree/feature/per-game-touch-mouse-toggle),
+commit `42d06af`. It defaults On for old/new games, saves each game's choice, and
+updates the running game without relaunch. The game page and both session-menu
+styles use the same setter. Cancelling screen gestures must discard queued
+presses, release only screen-owned holds, and swallow old contacts until lift.
+Virtual controls and hardware input keep their existing routes.
+
+This fork-only build branch now integrates official 0.3.30, both editor features
+and this new switch. Its IPA verifier/fixtures expect 0.3.30. Preserve the new
+upstream VPN extension signing as well as our source stamp. The old 0.3.13 donor
+is incompatible with the changed native pins; a normal matching-input build is
+required before this branch can supply a new complete donor. App-only reuse
+remains strictly guarded, including SDK/provenance/digest/expiry checks.
+
+Seven focused host suites passed. Two broader checks fail identically on untouched
+official 10e871f (long-press fixture extraction and existing catalog problems);
+Wine-specific checks lack the local submodule. None is a passing device or Mac
+build. See [the toggle record](docs/local-build/TOUCH-MOUSE-TOGGLE.md). This is a
+potential third feature PR; do not add it to #763/#764 or submit it before testing
+and the user's decision. CI/build notes remain fork-only.
+
 ## Submitted upstream PRs
 
 The user explicitly authorized submission after accepting the device-tested
@@ -23,9 +48,9 @@ The owner accepted the installed 0.3.13 editor in manual use and requested PR
 preparation. Both clean feature branches are now integrated with official 0.3.30
 and pass host regressions; current-head Mac CI and device checks are still pending.
 The installed IPA/build-tooling checkpoint below remains 0.3.13. Keep these sources
-and evidence separate. The existing advanced `env.MADEIRA_TOUCH_MOUSE = 0` setting
-answers the new touchscreen-mouse question; a friendly per-game UI would be a
-separate feature, not part of the two editor PRs. Official submissions are now #763 and #764.
+and evidence separate. The new live per-game UI supersedes the old advanced
+`env.MADEIRA_TOUCH_MOUSE` setting for library games; sessions outside the library
+retain the existing environment behavior. Official editor submissions are #763 and #764.
 
 ## Latest delivery checkpoint — Run #15
 
@@ -35,9 +60,9 @@ verified and installed via iLoader with all 837 backed-up files preserved. The
 native slider tracking/release repair passed physical observation. A one-finger
 pinch-continuation HID probe remains unresolved and needs human-touch confirmation;
 do not report all gestures passed. Clean feature-only review branches are pushed.
-Fork main now matches official 0.3.30, but this IPA and the reviewed feature source
-remain on the tested 0.3.13 baseline. Latest-upstream integration/build/device checks
-remain pending before official submission. Do not rebuild for these notes alone.
+Fork main and the review branches now use official 0.3.30, while the installed IPA
+remains the tested 0.3.13 source. New-source Mac/IPA/device checks are separate.
+Do not rebuild for notes alone.
 
 ## Build documentation entry point for every agent
 
@@ -59,12 +84,14 @@ Other repositories do not inherit these instructions automatically. When handing
 off, identify this fork, the target branch and this `AGENTS.md` explicitly. `main`
 remains the official upstream tree and therefore does not carry our fork-only notes.
 
-The user has chosen exactly two upstream feature PRs: controller selection,
+The user chose exactly two editor PRs: controller selection,
 movement/resizing and alignment together; panel placement separately. Build/CI
 tooling and our operational build notes stay in this fork and are not a third
-upstream PR. Before preparing those feature PRs, exclude fork-only CI and build
+upstream PR. The later touchscreen-mouse request is an independent feature.
+Before preparing feature PRs, exclude fork-only CI and build
 notes from their final diffs while preserving required feature tests and licensing.
-Do not create an official PR until the user decides after device testing.
+The two editor PRs were authorized and submitted; obtain the user's decision
+after device testing before submitting the new touchscreen-mouse feature.
 
 Before building an IPA or changing CI, read [the IPA runbook](docs/local-build/IPA-BUILD-RUNBOOK.md)
 and [persistent CI lessons](docs/local-build/CI-LESSONS.md) in full. These carry forward the

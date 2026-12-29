@@ -12,7 +12,7 @@ on:
         default: ''
         type: string
       native_reuse_mode:
-        description: 'Native artifact contract; App-only rebuilds current Swift sources'
+        description: 'Native artifact contract; App-only rebuilds the current App'
         required: false
         default: verifier-only
         type: choice

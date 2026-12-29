@@ -28,18 +28,19 @@ or repaired-Madeira device evidence. Keep private notes/assets outside this repo
 
 ## Current source baseline and adaptation
 
-Current official baseline: `8d10ecd9ecd9d4fcb03d9385f0b26bae61625e2d` (0.3.13).
+Current official baseline: `10e871fc0c24883b57fa4607d3e74d281c38d4d3` (0.3.30).
+The installed Run #15 checkpoint remains 0.3.13 at `e5a9e05`; do not relabel it.
 The initial 0.3.6 baseline was `d7b30a32968c794f43ca5c8e3c249404b272703e`;
 its verified IPA checkpoint is recorded in CI-LESSONS.md. Fork main is fast-forwarded
-to the official baseline without feature commits. Native pins changed in 0.3.13:
+to the official baseline without feature commits. Native pins changed again in 0.3.30:
 Use its current build scripts and architecture, not the entire BCD workflow or app.
 The official source pins are:
 
 | Component | Git commit |
 | --- | --- |
-| FEX | `55f2478f1f90211ea762ed0bb4851a2adc9d3f05` |
-| Wine | `6a2d870c2e7fd4d1b16f7e078da5c1fdf080f11a` |
-| DXMT | `520a0f14ef450fbbbfb026cd0e7e46f0140d91ff` |
+| FEX | `2c82c74e2aa7f773ef5177b7a227ad0e747c7138` |
+| Wine | `eac99344da95521c13725df65e558a39ace41fa6` |
+| DXMT | `759cc8db271a9096ae66b326b66ce7fdab9ee01d` |
 | Madeira Dock | `ea4cbe744e04f1ab67f8c96ea0ccf309799b03a2` |
 
 The current workflow splits LLVM/FEX/i386/runtime/app stages and fingerprints each
@@ -65,7 +66,8 @@ do not silently downgrade Xcode/SDK to make scheduling easier.
    Run `python3 tests/host/check-controller-editor.py`,
    `python3 tests/host/check-control-presets.py`,
    `python3 tests/host/check-hunt-game-fingers.py`, and
-   `python3 tests/host/check-controller-editor-ipa.py`.
+   `python3 tests/host/check-controller-editor-ipa.py`, and
+   `python3 tests/host/check-per-game-touch-mouse.py`.
    Set SWIFTC to the installed Swift compiler where necessary. Windows alone has
    no Xcode; WSL Swift tests exercise the actual pure/editor code, not UIKit.
 4. The macOS plan stage also runs existing build/cache/link/runtime preflights,
@@ -115,7 +117,7 @@ and cancel it when it becomes cancellable; do not create repeated duplicate runs
 ## Packaging and delivery gate
 
 The current identity is `com.willfaust.madeora` (the spelling is upstream's), version
-`0.3.13`. The verifier's default and regression fixtures must match the Xcode
+`0.3.30`. The verifier's default and regression fixtures must match the Xcode
 MARKETING_VERSION after an upgrade. Do not reuse BCD's identity/version or package unrelated variants.
 `tools/build/package-ipa.sh` builds Debug, stamps `MadeiraCommit` and
 `MadeiraControllerEditor` before ad-hoc signing, retains JIT entitlements and checks
@@ -123,6 +125,13 @@ the existing runtime payload. `tools/verify-controller-editor-ipa.py` additional
 checks ZIP CRC, one app, exact bundle ID/version/source, ARM64 Mach-O, compiled
 TouchControlEditState and bundled BCD attribution. Run it on both fresh/cached IPA
 paths, before upload; the synthetic verifier fixtures are not a real IPA build.
+Keep upstream's nested MadeiraTunnel.appex entitlement/signing checks before the
+outer App signature. Source stamping must not replace extension signing during merges.
+
+The current per-game touchscreen-mouse feature also needs live On/Off tests in all
+three modes, game A/B persistence/relaunch checks, and cancellation of held and
+pending touches. Preserve the original controls and hardware mouse paths. Read
+[the toggle record](TOUCH-MOUSE-TOGGLE.md) for bounded host evidence and pending gates.
 
 The `Madeira-ipa` Actions artifact retains `dist/Madeira.ipa` for 30 days. Record
 the real run/artifact URL, source SHA, artifact expiry, IPA SHA256 and actual pass/skip
@@ -220,7 +229,8 @@ same-repository native donor and `native_reuse_mode=app-only`. The default remai
 `verifier-only`; an empty donor still uses the normal split pipeline. The App-only
 mode needs one Mac job instead of scheduling each unchanged native component.
 
-The guard permits App Swift edits and a narrow host/CI/documentation allowlist,
+The guard permits App Swift edits, the existing Localizable.xcstrings UI catalog,
+and a narrow host/CI/documentation allowlist,
 and rejects all other changed files, including pins, native recipes, prebuilt
 binaries and project/build settings. It requires the donor's successful plan,
 LLVM/FEX/i386 and all seven runtime jobs, exact current SDK names and ten nonempty,

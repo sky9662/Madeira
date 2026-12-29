@@ -48,13 +48,21 @@ for i, artifact in enumerate(app_artifacts, 1):
     artifact.update(id=i, digest='sha256:' + 'c' * 64, workflow_run=dict(
         id=run['id'], head_sha=run['head_sha'], repository_id=456, head_repository_id=456))
 assert module.validate(app_run, jobs, app_artifacts, repo, sdk, 'app-only') == run['head_sha']
+ci_run = dict(run, head_branch='feature/controller-editor-native-reuse')
+for mode in ['verifier-only', 'app-only']:
+    assert module.validate(ci_run, jobs, app_artifacts, repo, sdk, mode) == run['head_sha']
 module.validate_changes(['app/Madeira/ContentView.swift', 'app/Madeira/Controls/NewPanel.swift',
-                         'tests/host/check-control-presets.py'], 'app-only')
+                         'tests/host/check-control-presets.py',
+                         'tests/host/check-per-game-touch-mouse.py',
+                         'app/Madeira/Localizable.xcstrings'], 'app-only')
+reject('UI catalog in verifier-only mode',
+       lambda: module.validate_changes(['app/Madeira/Localizable.xcstrings']))
 reject('panel donor in legacy mode', lambda: module.validate(app_run, jobs, app_artifacts, repo, sdk))
 reject('unknown mode', lambda: module.validate(app_run, jobs, app_artifacts, repo, sdk, 'anything'))
 for path in ['FEX', 'wine', 'tools/build/build-llvm-ios.sh', 'tools/build/runtime-components.json',
              'app/Madeira/arm64ec-windows/example.dll', 'app/Madeira/Info.plist',
              'app/Madeira/../../FEX/code.swift', 'build/new.swift',
+             'app/Madeira/arbitrary.json',
              'app/Madeira/arm64ec-windows/Inventory.swift', 'app/Madeira/d3d12/Shader.swift']:
     reject('App-only changed native/build input ' + path,
            lambda path=path: module.validate_changes([path], 'app-only'))
@@ -73,7 +81,8 @@ reject('App-only unsuccessful native job', lambda: module.validate(app_run, brok
 print('PASS: App-only changes retain native provenance, SDK and component success guards')
 
 original_contract = module.NATIVE_CONTRACT
-module.NATIVE_CONTRACT = {'fixture': {'inputs': ['app/Madeira/ContentView.swift', 'tests/host/check-control-presets.py']}}
+module.NATIVE_CONTRACT = {'fixture': {'inputs': ['app/Madeira/ContentView.swift',
+    'tests/host/check-control-presets.py', 'app/Madeira/Localizable.xcstrings']}}
 for path in module.NATIVE_CONTRACT['fixture']['inputs']:
     reject('native contract takes precedence over App/test allowlist ' + path,
            lambda path=path: module.validate_changes([path], 'app-only'))

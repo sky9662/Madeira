@@ -15,14 +15,18 @@ REPAIR_PATHS = {
     'tests/host/check-controller-editor-ipa.py', 'tests/host/check-native-run-recovery.py',
     '.github/workflows/build.yml', '.github/workflows/controller-app-recovery.yml',
     'docs/local-build/CI-LESSONS.md', 'docs/local-build/IPA-BUILD-RUNBOOK.md', 'AGENTS.md',
+    'docs/local-build/TOUCH-MOUSE-TOGGLE.md',
 }
 APP_TEST_PATHS = {
     'tests/host/check-control-presets.py', 'tests/host/check-controller-editor.py',
     'tests/host/check-hunt-game-fingers.py', 'tests/host/check-native-artifact-restore.py',
     'tests/host/check-build-inputs.py',
+    'tests/host/check-per-game-touch-mouse.py',
     'tools/restore-native-artifacts.py',
 }
 MODES = ('verifier-only', 'app-only')
+# This existing bundled UI catalog is App-only; do not permit arbitrary resources.
+APP_RESOURCE_PATHS = {'app/Madeira/Localizable.xcstrings'}
 NATIVE_CONTRACT = json.loads((Path(__file__).resolve().parent / 'build/runtime-components.json').read_text())
 
 
@@ -34,7 +38,7 @@ def validate(run, jobs, artifacts, repository, sdk, mode='verifier-only'):
         raise ValueError('donor must be a completed run with an immutable source SHA')
     if run.get('repository', {}).get('full_name') != repository or run.get('head_repository', {}).get('full_name') != repository:
         raise ValueError('donor must belong to this repository, including its head')
-    branches = {'feature/controller-editor-enhancements'}
+    branches = {'feature/controller-editor-enhancements', 'feature/controller-editor-native-reuse'}
     if mode == 'app-only':
         branches.add('feature/controller-editor-panel-placement')
     if run.get('head_branch') not in branches:
@@ -81,7 +85,7 @@ def validate_changes(paths, mode='verifier-only'):
             return False
         app_swift = (len(parts) >= 3 and parts[:2] == ('app', 'Madeira')
                      and '..' not in parts and path.endswith('.swift'))
-        return path in APP_TEST_PATHS or app_swift
+        return path in APP_TEST_PATHS or path in APP_RESOURCE_PATHS or app_swift
     unexpected = {path for path in paths if not allowed(path)}
     if unexpected:
         raise ValueError(mode + ' reuse refuses changed inputs: ' + ', '.join(sorted(unexpected)))

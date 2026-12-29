@@ -17,7 +17,28 @@ spec.loader.exec_module(module)
 source = 'a' * 40
 identity, version = 'com.willfaust.madeora', '0.3.30'
 project = (root / 'app/Madeira.xcodeproj/project.pbxproj').read_text()
-assert set(re.findall(r'MARKETING_VERSION = ([^;]+);', project)) == {version}
+def check_app_versions(text):
+    # Extensions have their own versions. Bind the IPA verifier to the main App's
+    # Debug and Release configurations, not every target in the project.
+    configurations = re.findall(
+        r'(?ms)^\t\t[A-F0-9]+ /\* (Debug|Release) \*/ = \{\n'
+        r'\t\t\tisa = XCBuildConfiguration;\n(.*?)^\t\t\};', text)
+    app = [(name, settings) for name, settings in configurations
+           if 'INFOPLIST_FILE = Madeira/Info.plist;' in settings]
+    assert len(app) == 2 and {name for name, _ in app} == {'Debug', 'Release'}
+    for _, settings in app:
+        assert re.findall(r'MARKETING_VERSION = ([^;]+);', settings) == [version]
+
+check_app_versions(project)
+for broken in [project.replace(f'MARKETING_VERSION = {version};', 'MARKETING_VERSION = 0.0;', 1),
+               project.replace('INFOPLIST_FILE = Madeira/Info.plist;', 'INFOPLIST_FILE = Wrong/Info.plist;', 1)]:
+    try:
+        check_app_versions(broken)
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError('accepted wrong/missing main App version configuration')
+print('PASS: main App versions are strict while independent extension versions are allowed')
 assert f"parser.add_argument('--version', default='{version}')" in (root / 'tools/verify-controller-editor-ipa.py').read_text()
 prefix = 'Payload/Madeira.app/'
 def macho(kind=2, marker=b'TouchControlEditState', dependency=None, command=0xc):
