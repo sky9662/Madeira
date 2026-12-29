@@ -695,3 +695,15 @@ statements with a valid no-op, avoiding `; ;` compiler errors masquerading as a
 behavioral failure. Current-head macOS App/IPA/device checks remain unperformed.
 Update strict IPA versions when adapting the fork-only 0.3.13 tooling; changed
 upstream native pins invalidate the old whole-donor path. Do not rebuild notes.
+
+### Upstream PR CI approval is distinct from fork build failures
+
+Authorized editor submissions #763 and dependent draft #764 trigger upstream
+Runs 52452583151 and 52452588844, both action_required. The built-in browser
+confirmed #763 awaits an upstream maintainer's approval. Do not conflate this
+with the old fork-level disable gate, source compilation or hosted runner
+admission; no steps have run. Preserve approval requirements and avoid retries.
+The GitHub connector's mutation returned integration-specific HTTP 403; the
+existing authorized Git identity successfully submitted the PRs. No permission
+or security setting was changed. Exact submission/image/scope evidence is in
+[PR-PREPARATION.md](PR-PREPARATION.md). Documentation edits require no rebuild.

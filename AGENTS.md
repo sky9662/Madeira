@@ -1,5 +1,21 @@
 # Madeira controller editor development
 
+## Submitted upstream PRs
+
+The user explicitly authorized submission after accepting the device-tested
+version. Both PRs are now open, with the owner's original image first under
+each title:
+
+- [#763 — selection/group editing/alignment](https://github.com/willfaust/Madeira/pull/763), ready for review.
+- [#764 — panel placement](https://github.com/willfaust/Madeira/pull/764), draft depending on #763.
+
+Both upstream CI runs currently report action_required. The authenticated built-in
+browser confirmed #763 is awaiting approval from an upstream maintainer. This is
+not a compiler failure or our fork's Actions-disable gate; do not retry, alter
+security settings or call pending CI a pass. #764's main-based diff includes #763
+until it merges; its panel-only comparison remains six files. No fork build/CI
+tooling is included. See [the submission record](docs/local-build/PR-PREPARATION.md).
+
 ## Current PR preparation after owner acceptance
 
 See [the current PR preparation record](docs/local-build/PR-PREPARATION.md).
@@ -9,7 +25,7 @@ and pass host regressions; current-head Mac CI and device checks are still pendi
 The installed IPA/build-tooling checkpoint below remains 0.3.13. Keep these sources
 and evidence separate. The existing advanced `env.MADEIRA_TOUCH_MOUSE = 0` setting
 answers the new touchscreen-mouse question; a friendly per-game UI would be a
-separate feature, not part of the two editor PRs. No official PR has been opened.
+separate feature, not part of the two editor PRs. Official submissions are now #763 and #764.
 
 ## Latest delivery checkpoint — Run #15
 

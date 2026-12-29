@@ -30,7 +30,7 @@ parsing passed. None of these is a full Xcode App build or 0.3.30 device proof.
 
 All new commits are signed off and pushed without force. The original tested
 0.3.13 branches and IPA remain preserved. The screenshots still show the tested
-0.3.13 predecessor and must be captioned accordingly. No official PR is opened.
+0.3.13 predecessor and must be captioned accordingly. The PRs have since been submitted; see the submission entry below.
 PR 2 is stacked: its six-file comparison is against PR 1; opening it against
 official main before PR 1 merges would also show PR 1's dependency changes.
 
@@ -68,3 +68,29 @@ If the user later requests an accessible per-game switch, keep that as a separat
 feature PR, with correct game switching and gesture cleanup; do not mix it into
 the two existing editor PRs. The current request was conditional on no existing
 off mechanism, and the existing advanced setting has now been found.
+
+## Authorized upstream submission
+
+The owner explicitly requested submission and images immediately below both
+titles. Created [#763](https://github.com/willfaust/Madeira/pull/763) and dependent
+draft [#764](https://github.com/willfaust/Madeira/pull/764), with original owner
+images first in each body. Their exact public bytes match the uploaded originals.
+The images live only on fork asset branch `docs/controller-editor-pr-assets`,
+commit `c3c9301c187f4336fe86ee7b39b3296c78ad6eca`; they do not enter either feature
+branch or main. Feature heads remain 691b4f3 and 9fdae16, with 10 and 11 files
+against official main respectively. The second PR's explicit panel-only comparison
+against the first head contains six files. It stays draft until #763 merges.
+
+The connected GitHub integration returned HTTP 403, Resource not accessible by
+integration, on PR creation. The already configured Git credential authenticated
+as sky9662 and successfully created both PRs without changing access scopes or
+repository settings. Read-back verified open state, draft flags, exact heads,
+mergeability, file lists and image-first bodies; both PRs were attached to chat.
+
+Upstream CI Run 52452583151 (#763) and 52452588844 (#764) report action_required.
+The authenticated built-in browser explicitly displayed, for #763, that the
+workflow is awaiting approval from a maintainer. No build or native job has run
+for this approval-gated attempt. Do not diagnose source, billing, runner capacity
+or fork disablement from this status. Do not retry or attempt to bypass approval.
+Current-head macOS/IPA/device evidence is still pending; earlier 0.3.13 evidence
+and the owner's acceptance remain separate. Main and old BCD are unchanged.
