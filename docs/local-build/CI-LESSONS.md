@@ -24,6 +24,12 @@ fresh-backup retry (1,143 records, 107,764,046 bytes) passed that point and then
 failed on a new `arm64ec-windows/cryptsp.dll` detection, also error 225. The
 installed source still equals `e5a9e05`/0.3.13. Do not interpret prior manual
 resolution as clearance for subsequent detections; each new event needs review.
+After the owner reported cryptsp handled, a fresh-backup retry on the explicitly
+selected USB iPhone failed reading `arm64ec-windows/d3d11.dll` during signing.
+The owner's log and read-only Defender event at 17:36 UTC both show Windows
+error 225. The outer "Failed to sign app" label alone must not trigger certificate,
+provisioning or compiler changes: inspect the nested I/O error. Do not repeat
+unchanged builds or attempt another blocked file until the owner reviews it.
 Installation and device behavior remain separate gates; no new-source device
 pass is claimed. Do not rebuild only to update notes.
 

@@ -10,9 +10,9 @@ also passed independent local digest, ZIP, source, bundle, linked-code, runtime 
 licence verification. Do not rerun or rebuild this successful source for notes.
 See [Run #18 delivery evidence](docs/local-build/RUN18-DELIVERY.md) for its download,
 hash, expiry and separate installation/device status. iLoader currently fails on
-a new `arm64ec-windows/cryptsp.dll` Windows security detection (error 225), after
-the owner handled the previous `clock.exe` detection. Owner review of each new
-block is required; do not retry or bypass protection. The installed Run #15
+a new `arm64ec-windows/d3d11.dll` Windows security detection (error 225), after
+the owner handled the previous `clock.exe` and `cryptsp.dll` detections. Owner
+review of each new block is required; do not retry or bypass protection. The installed Run #15
 checkpoint below is historical and does not contain the new mouse switch.
 
 When merely waiting, check every ten minutes, reuse one existing download/watch

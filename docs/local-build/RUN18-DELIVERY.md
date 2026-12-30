@@ -52,6 +52,14 @@ point but then failed on a **new** Windows detection for
 `arm64ec-windows/cryptsp.dll`, again error 225. Read-only Defender evidence dates
 that new detection to 17:19 UTC; the installed source remains `e5a9e05`/0.3.13.
 Prior resolution applies only to the reported detection, not every bundled file.
+At 17:33 UTC the owner reported `cryptsp.dll` handled. After another fresh full
+backup (1,143 records, 107,764,046 bytes), iLoader's target was explicitly checked
+as the USB iPhone 13 Pro Max, not the other network-connected phone. The owner
+then stopped Computer Use with Escape. The subsequently supplied iLoader log
+reports a new signing-read failure on `arm64ec-windows/d3d11.dll`, error 225;
+read-only Defender records confirm detection at 17:36 UTC. Installation and new
+device tests remain incomplete. This is a Windows file-access block during the
+signing stage, not evidence of a certificate, provisioning or CI compilation error.
 Stop installation retries and require the owner's review of the new
 Windows protection-history entry. Do not automate security UI, disable protection,
 restore quarantined files, add exclusions, rename/repackage to avoid detection,
