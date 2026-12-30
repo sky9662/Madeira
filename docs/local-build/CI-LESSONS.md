@@ -19,8 +19,13 @@ This is a new file/detection, not the old resolved `dxdiag.exe` incident. Stop
 retries pending owner protection-history review; do not disable protection,
 restore quarantine, add exclusions, rename/repackage around detection or remove
 required runtime files. Rebuilding a good IPA does not resolve a local security
-block. Installation and device behavior remain separate gates; no new-source
-device pass is claimed. Do not rebuild only to update notes.
+block. At 17:17 UTC, after the owner reported the clock detection handled, one
+fresh-backup retry (1,143 records, 107,764,046 bytes) passed that point and then
+failed on a new `arm64ec-windows/cryptsp.dll` detection, also error 225. The
+installed source still equals `e5a9e05`/0.3.13. Do not interpret prior manual
+resolution as clearance for subsequent detections; each new event needs review.
+Installation and device behavior remain separate gates; no new-source device
+pass is claimed. Do not rebuild only to update notes.
 
 Hosted-runner allocation caused most elapsed time; repeated zero-step failures
 must not be mistaken for App compiler failures. Respect the per-run rerun cap

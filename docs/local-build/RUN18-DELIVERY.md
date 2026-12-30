@@ -45,7 +45,14 @@ from the historical `dxdiag.exe` block; prior user resolution is not evidence
 that this new detection is resolved or a false positive.
 
 The phone still reports Run #15/source `e5a9e05`, version 0.3.13. Run #18 is not
-installed. Stop installation retries and require the owner's review of the new
+installed. On December 30 at 17:17 UTC, the owner reported the `clock.exe` block
+handled and the phone unlocked. A new complete backup retained 1,143 records
+(107,764,046 bytes). One same-account iLoader retry passed the old extraction
+point but then failed on a **new** Windows detection for
+`arm64ec-windows/cryptsp.dll`, again error 225. Read-only Defender evidence dates
+that new detection to 17:19 UTC; the installed source remains `e5a9e05`/0.3.13.
+Prior resolution applies only to the reported detection, not every bundled file.
+Stop installation retries and require the owner's review of the new
 Windows protection-history entry. Do not automate security UI, disable protection,
 restore quarantined files, add exclusions, rename/repackage to avoid detection,
 or strip required runtime files. A new CI build does not address this local block.
