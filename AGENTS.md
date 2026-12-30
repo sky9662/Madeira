@@ -1,5 +1,18 @@
 # Madeira controller editor development
 
+## Current App stage after completed Run #17 native outputs
+
+Run #17 at `65e0aab` completed all ten native artifacts. App never obtained a
+runner; a further rerun ended startup_failure with no latest jobs. The authenticated
+run page explicitly reports the 50-rerun limit. Do not rerun that exhausted run.
+Use the existing separate App-only build stage with the complete native handoff;
+do not schedule native components again. The explicit `native_run_attempt=50`
+option pins completed native job evidence to its run/source/repository/attempt.
+No automatic fallback from empty latest jobs is allowed. Full source/input/SDK,
+component success, artifact provenance/digest/expiry/CRC and IPA gates remain.
+Read the [latest ledger entry](docs/local-build/CI-LESSONS.md). Current-source
+App compilation, IPA verification and device tests are still separate pending gates.
+
 ## Current separate feature — per-game touchscreen mouse
 
 The user requested a live per-game touchscreen-mouse switch after submitting the

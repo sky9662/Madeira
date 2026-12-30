@@ -1,5 +1,35 @@
 # Persistent Madeira CI lessons
 
+## Run #17 — all native outputs complete; exhausted rerun startup
+
+At 2026-12-30 00:48 UTC, fresh API and authenticated in-app browser checks found
+Run #17 at source `65e0aabdfa9af52faabfd8684f47748e9501b115` completed with
+startup_failure, run_attempt 50 and an empty latest jobs list. The run page's
+actual error is "You've exceeded the maximum number of rerun attempts (50) for this workflow run."
+GitHub documents this [per-run limit](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs).
+Do not treat empty jobs as another admission failure or issue another rerun.
+
+The completed attempt-50 job inventory proves plan, LLVM, FEX, i386 and all
+seven runtime components succeeded. All ten matching-source native artifacts
+remain available. Only App failed to acquire a hosted runner, executing zero
+steps. There is no App compiler error, new IPA or new-source phone pass here.
+The old capacity watcher stopped correctly for this different startup result.
+
+Continue with the existing independent App-only build stage and the completed
+native artifact handoff, preserving all native outputs. Historical evidence is
+an explicit donor-attempt option, not a silent fallback from an empty job list:
+require a completed attempt, matching run ID/source/branch/repository IDs and
+every job's run/attempt/source, then enforce all existing native job success,
+artifact provenance/digest/expiry, SDK and changed-input checks. Test invalid,
+unfinished, wrong-source/repository/run/attempt and empty evidence as rejections.
+Verifier-only's App-source restrictions remain unchanged. This CI work stays
+fork-only; it does not alter either editor PR or the independent toggle branch.
+
+The new App-only workflow will recheck the SDK, source/input eligibility and all
+normal preflights before digest/CRC-verified restore and current App compilation.
+The exhausted original run is retained as native evidence, never retried again.
+Documentation edits alone do not require rebuilding any native component.
+
 ## Run #17 — native progress and reviewed runner retry budget
 
 Run [#17](https://github.com/sky9662/Madeira/actions/runs/52457077030) continues at

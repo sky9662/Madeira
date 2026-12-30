@@ -30,6 +30,26 @@ APP_RESOURCE_PATHS = {'app/Madeira/Localizable.xcstrings'}
 NATIVE_CONTRACT = json.loads((Path(__file__).resolve().parent / 'build/runtime-components.json').read_text())
 
 
+def validate_attempt(run, attempt, selected, jobs):
+    """Explicit historical job evidence, tied to the same immutable run/source."""
+    if type(attempt) is not int or not 1 <= attempt <= run.get('run_attempt', 0):
+        raise ValueError('invalid donor attempt')
+    if selected.get('status') != 'completed' or selected.get('run_attempt') != attempt:
+        raise ValueError('donor attempt is not completed')
+    for key in ('id', 'head_sha', 'head_branch'):
+        if selected.get(key) != run.get(key):
+            raise ValueError('donor attempt identity mismatch: ' + key)
+    for key in ('repository', 'head_repository'):
+        expected = run.get(key, {})
+        actual = selected.get(key, {})
+        if not expected.get('id') or any(actual.get(field) != expected.get(field) for field in ('id', 'full_name')):
+            raise ValueError('donor attempt repository mismatch')
+    if not jobs or any(job.get('run_id') != run['id'] or job.get('run_attempt') != attempt
+                       or job.get('head_sha') != run['head_sha'] for job in jobs):
+        raise ValueError('donor attempt job provenance mismatch')
+    return jobs
+
+
 def validate(run, jobs, artifacts, repository, sdk, mode='verifier-only'):
     if mode not in MODES:
         raise ValueError('unknown native reuse mode')
@@ -97,6 +117,7 @@ def main():
     parser.add_argument('sdk')
     parser.add_argument('--mode', choices=MODES, default='verifier-only')
     parser.add_argument('--manifest', type=Path)
+    parser.add_argument('--attempt', type=int, help='Explicit completed donor attempt; no automatic fallback')
     args = parser.parse_args()
     if not re.fullmatch('[0-9]+', args.run_id) or not re.fullmatch('[0-9a-f]{20}', args.sdk):
         raise ValueError('invalid donor run ID or SDK fingerprint')
@@ -111,8 +132,13 @@ def main():
     base = '/actions/runs/' + args.run_id
     run = get(base)
     artifacts = get(base + '/artifacts?per_page=100')['artifacts']
-    source = validate(run, get(base + '/jobs?filter=latest&per_page=100')['jobs'],
-                      artifacts, repository, args.sdk, args.mode)
+    if args.attempt is None:
+        jobs = get(base + '/jobs?filter=latest&per_page=100')['jobs']
+    else:
+        attempt_base = base + '/attempts/' + str(args.attempt)
+        jobs = validate_attempt(run, args.attempt, get(attempt_base),
+                                get(attempt_base + '/jobs?per_page=100')['jobs'])
+    source = validate(run, jobs, artifacts, repository, args.sdk, args.mode)
     root = Path(__file__).resolve().parents[1]
     subprocess.run(['git', 'fetch', '--no-tags', '--depth=1', 'origin', source], cwd=root, check=True)
     changed = subprocess.check_output(['git', 'diff', '--name-only', source, 'HEAD'], cwd=root, text=True).splitlines()
@@ -123,7 +149,7 @@ def main():
         selected = [{k: artifact[k] for k in ('id', 'name', 'digest')}
                     for artifact in artifacts if artifact['name'] in expected]
         args.manifest.write_text(json.dumps({'repository': repository, 'run': int(args.run_id),
-            'source': source, 'sdk': args.sdk, 'artifacts': selected}, indent=2) + '\n')
+            'source': source, 'sdk': args.sdk, 'attempt': args.attempt, 'artifacts': selected}, indent=2) + '\n')
     with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
         output.write('run=' + args.run_id + '\nsource=' + source + '\n')
     print('Verified unchanged native inputs and successful donor components:', args.mode, args.run_id, source, args.sdk)

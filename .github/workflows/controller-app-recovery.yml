@@ -6,6 +6,10 @@ on:
       native_run_id:
         required: true
         type: string
+      native_run_attempt:
+        required: false
+        default: ''
+        type: string
       native_reuse_mode:
         required: false
         default: verifier-only
@@ -38,7 +42,11 @@ jobs:
           DONOR_RUN: ${{ inputs.native_run_id }}
           CURRENT_SDK: ${{ steps.sdk.outputs.key }}
           NATIVE_MODE: ${{ inputs.native_reuse_mode }}
-        run: python3 tools/validate-native-run.py "$DONOR_RUN" "$CURRENT_SDK" --mode "$NATIVE_MODE" --manifest "$RUNNER_TEMP/native-donor.json"
+          DONOR_ATTEMPT: ${{ inputs.native_run_attempt }}
+        run: |
+          args=("$DONOR_RUN" "$CURRENT_SDK" --mode "$NATIVE_MODE" --manifest "$RUNNER_TEMP/native-donor.json")
+          if [[ -n "$DONOR_ATTEMPT" ]]; then args+=(--attempt "$DONOR_ATTEMPT"); fi
+          python3 tools/validate-native-run.py "${args[@]}"
       - name: Check repaired verifier and recovery guard
         run: |
           python3 tests/host/check-controller-editor-ipa.py

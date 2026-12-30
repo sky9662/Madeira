@@ -83,6 +83,12 @@ do not silently downgrade Xcode/SDK to make scheduling easier.
 
 ## Failure handling
 
+Respect GitHub's [50-rerun limit per workflow run](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs).
+A startup_failure with no latest jobs can occur at that boundary; inspect the
+actual run-page error, not just the previous job's capacity annotation. Stop
+rerunning the exhausted run. When native stages are all completed, preserve
+their full handoff for the separate App-only stage and its unchanged safeguards.
+
 Read the complete first fatal step, surrounding logs and annotations. Record run
 URL/number/source, exact command/assertion, observed cause versus hypothesis,
 changed files/fix commit, local checks and subsequent CI proof in CI-LESSONS.md.
@@ -228,6 +234,13 @@ Dispatch Build IPA on the CI reuse branch with `native_run_id` set to a complete
 same-repository native donor and `native_reuse_mode=app-only`. The default remains
 `verifier-only`; an empty donor still uses the normal split pipeline. The App-only
 mode needs one Mac job instead of scheduling each unchanged native component.
+
+If selecting a completed historical attempt, explicitly provide
+`native_run_attempt` (Run #17's native evidence is attempt 50). The guard validates
+the attempt's immutable identity and every job's run/attempt/source in addition
+to native success and the existing artifact/SDK/input checks. Without this input,
+only latest jobs are accepted; an empty latest list fails rather than silently
+choosing different evidence. The selected attempt is recorded in the restore manifest.
 
 The guard permits App Swift edits, the existing Localizable.xcstrings UI catalog,
 and a narrow host/CI/documentation allowlist,

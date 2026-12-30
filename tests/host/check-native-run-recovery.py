@@ -80,6 +80,30 @@ broken_jobs = copy.deepcopy(jobs); broken_jobs[1]['conclusion'] = 'failure'
 reject('App-only unsuccessful native job', lambda: module.validate(app_run, broken_jobs, app_artifacts, repo, sdk, 'app-only'))
 print('PASS: App-only changes retain native provenance, SDK and component success guards')
 
+# A run can finish with no latest jobs after a startup failure. Historical job
+# evidence must be explicitly selected and still belong to the exact donor.
+historical_run = dict(ci_run, run_attempt=50, conclusion='startup_failure')
+historical_jobs = [dict(job, run_id=run['id'], run_attempt=50, head_sha=run['head_sha']) for job in jobs]
+assert module.validate_attempt(historical_run, 50, historical_run, historical_jobs) == historical_jobs
+assert module.validate(historical_run, historical_jobs, app_artifacts, repo, sdk, 'app-only') == run['head_sha']
+for attempt in [0, -1, 51, True, '50']:
+    reject('invalid historical attempt ' + str(attempt),
+           lambda attempt=attempt: module.validate_attempt(historical_run, attempt, historical_run, historical_jobs))
+for key, value in [('id', 999), ('head_sha', 'd' * 40), ('head_branch', 'other'),
+                   ('run_attempt', 49), ('status', 'in_progress'),
+                   ('repository', dict(id=999, full_name=repo)),
+                   ('head_repository', dict(id=456, full_name='other/Madeira'))]:
+    reject('historical attempt ' + key, lambda key=key, value=value: module.validate_attempt(
+        historical_run, 50, dict(historical_run, **{key: value}), historical_jobs))
+reject('empty historical jobs', lambda: module.validate_attempt(historical_run, 50, historical_run, []))
+for key, value in [('run_id', 999), ('run_attempt', 49), ('head_sha', 'd' * 40)]:
+    broken = copy.deepcopy(historical_jobs); broken[0][key] = value
+    reject('historical job ' + key, lambda: module.validate_attempt(historical_run, 50, historical_run, broken))
+broken = copy.deepcopy(historical_jobs); broken[0]['conclusion'] = 'failure'
+reject('historical unsuccessful component', lambda: module.validate(historical_run, broken, app_artifacts, repo, sdk, 'app-only'))
+reject('latest empty jobs are not silently accepted', lambda: module.validate(historical_run, [], app_artifacts, repo, sdk, 'app-only'))
+print('PASS: explicit historical attempt retains immutable native job/source checks')
+
 original_contract = module.NATIVE_CONTRACT
 module.NATIVE_CONTRACT = {'fixture': {'inputs': ['app/Madeira/ContentView.swift',
     'tests/host/check-control-presets.py', 'app/Madeira/Localizable.xcstrings']}}
@@ -94,6 +118,8 @@ assert "if: inputs.native_run_id == ''" in workflow
 assert "if: github.event_name == 'workflow_dispatch' && inputs.native_run_id != ''" in workflow
 assert 'uses: ./.github/workflows/controller-app-recovery.yml' in workflow
 assert 'actions: read' in recovery
+assert "native_run_attempt: ${{ inputs.native_run_attempt || '' }}" in workflow
+assert 'DONOR_ATTEMPT: ${{ inputs.native_run_attempt }}' in recovery and '--attempt "$DONOR_ATTEMPT"' in recovery
 assert recovery.count('run-id: ${{ inputs.native_run_id }}') == 4
 assert 'continue-on-error' not in recovery, 'donor downloads and verification are mandatory'
 assert recovery.index('python3 tools/validate-native-run.py') < recovery.index('name: Recover verified LLVM')

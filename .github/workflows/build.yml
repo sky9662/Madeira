@@ -17,6 +17,11 @@ on:
         default: verifier-only
         type: choice
         options: [verifier-only, app-only]
+      native_run_attempt:
+        description: 'Optional completed donor attempt for immutable native job evidence'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: read
@@ -131,6 +136,7 @@ jobs:
     uses: ./.github/workflows/controller-app-recovery.yml
     with:
       native_run_id: ${{ inputs.native_run_id }}
+      native_run_attempt: ${{ inputs.native_run_attempt || '' }}
       native_reuse_mode: ${{ inputs.native_reuse_mode || 'verifier-only' }}
 
   llvm:
