@@ -1,5 +1,32 @@
 # Persistent Madeira CI lessons
 
+## Run #18 — successful App-only handoff and independently verified IPA
+
+Run `52650175275` attempt 7, source `24a03c3818210fe5812484f92a73b142cb1a1c4b`,
+succeeded at 2026-12-30 03:00:22 UTC. All ten completed Run #17 attempt-50 native
+outputs were restored with the original SDK, input, provenance, digest and CRC
+guards. Real macOS preflight, current App compilation and complete IPA gates
+passed; native jobs were skipped. This validates explicit historical-attempt
+reuse after the original run exhausted its rerun cap without rebuilding natives.
+
+Independent local payload verification passed at 07:11 UTC. Its exact download,
+outer/inner hashes, size, source, bundle/version, linked-code markers, complete
+runtime/licence checks and expiry are in [Run #18 delivery](RUN18-DELIVERY.md).
+The fresh-backup iLoader attempt then failed locally while extracting
+`i386-windows/clock.exe`, Windows antivirus/PUA error 225, confirmed by read-only
+Defender detections at 07:17 UTC. The installed App remains Run #15/0.3.13.
+This is a new file/detection, not the old resolved `dxdiag.exe` incident. Stop
+retries pending owner protection-history review; do not disable protection,
+restore quarantine, add exclusions, rename/repackage around detection or remove
+required runtime files. Rebuilding a good IPA does not resolve a local security
+block. Installation and device behavior remain separate gates; no new-source
+device pass is claimed. Do not rebuild only to update notes.
+
+Hosted-runner allocation caused most elapsed time; repeated zero-step failures
+must not be mistaken for App compiler failures. Respect the per-run rerun cap
+and stop on a different failure. User-requested passive monitoring is now every
+ten minutes: one process, no short model wait loops, and no routine notifications.
+
 ## Run #17 — all native outputs complete; exhausted rerun startup
 
 At 2026-12-30 00:48 UTC, fresh API and authenticated in-app browser checks found

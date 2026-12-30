@@ -3,6 +3,16 @@
 Read this and [CI-LESSONS.md](CI-LESSONS.md) before every IPA build or upstream upgrade.
 The user requires these lessons to persist across future development tasks.
 
+## Latest verified build — Run #18
+
+The 0.3.30 App-only stage succeeded at source `24a03c3`, reusing the ten complete
+Run #17 attempt-50 native outputs. Its real Mac build and independent exact-source,
+bundle/version, linked-code, runtime/licence, ZIP and digest checks passed.
+Read [Run #18 delivery evidence](RUN18-DELIVERY.md) for the retained IPA, hashes,
+expiry and separate installation/device status. Never rebuild a successful source
+only for notes. Passive waiting checks are every ten minutes with one existing
+process; no short polling loops or duplicate downloads.
+
 ## Sources read for this port
 
 All four documents were read in full from `sky9662/bcd-games`, branch

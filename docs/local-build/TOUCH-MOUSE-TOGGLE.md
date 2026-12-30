@@ -38,8 +38,9 @@ these limits instead of changing unrelated production code or calling them passe
 
 ## Remaining delivery gates
 
-A real current-source Xcode App build, independently verified retained IPA, fresh
-same-account iLoader backup/upgrade and phone checks are pending. Test all modes
+The real current-source Xcode App build and independent retained-IPA verification
+passed in [Run #18](RUN18-DELIVERY.md). Fresh same-account iLoader backup/upgrade
+and phone checks remain separate gates. Test all modes
 while a game runs, Off/On while dragging and with pending tap/hold, controller
 buttons while Off, hardware input where available, and game A Off / game B On
 across switching and App relaunch. Do not infer device behavior from host stubs.

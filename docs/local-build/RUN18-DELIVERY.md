@@ -1,0 +1,69 @@
+# Run #18 — 0.3.30 touchscreen-mouse delivery
+
+[Run #18](https://github.com/sky9662/Madeira/actions/runs/52650175275), attempt 7,
+completed successfully on 2026-12-30 at 03:00:22 UTC (11:00 Asia/Taipei).
+Immutable source: `24a03c3818210fe5812484f92a73b142cb1a1c4b`.
+The separate clean toggle branch remains `feature/per-game-touch-mouse-toggle`,
+source `42d06af48fe7d27243f594ce3822b34140a72557`; editor PRs #763/#764 are unchanged.
+
+## Build and independent payload verification
+
+The real Mac App-only stage passed preflight, exact SDK/input and historical
+donor-attempt checks, digest/CRC restore, compilation and all packaging gates.
+It reused Run #17/source `65e0aab` attempt 50's ten native artifacts. Ordinary
+native jobs were skipped. SDK fingerprint: `f4d1acaa8ca6770ebfa7`.
+
+[Download Madeira-ipa](https://github.com/sky9662/Madeira/actions/runs/52650175275/artifacts/18206750444).
+GitHub artifact expiry: **2027-01-29 02:59:54 UTC**. Keep the verified local IPA
+after expiry; expired downloads are not reusable artifacts.
+
+| Item | Verified value |
+| --- | --- |
+| Outer artifact bytes | 291379686 |
+| Outer SHA256 | `8ab7a8b387d62c578ed302842d0c637ad8d809ee010993611ee831c28cad89a0` |
+| Inner IPA bytes | 291379550 |
+| Inner SHA256 | `9a3bd185bea4b59a51f9c73b1cd8b466c0261c0c78d0007fdbe0cf3f92648660` |
+| Original bundle ID | `com.willfaust.madeora` |
+| Version | `0.3.30` |
+| Compiled App source | `24a03c3818210fe5812484f92a73b142cb1a1c4b` |
+
+Independent verification completed at 07:11 UTC. It checked fresh artifact/run
+identity and API digest, outer SHA256 and CRC, the exact single IPA member, inner
+ZIP, source stamp, version, original bundle ID, directly linked
+`Madeira.debug.dylib` editor code, all runtime components/SDK manifests and licences.
+The loaded code contains the new `setTouchMouseEnabled` method and touchscreen
+mouse label. Main App 0.3.30 and upstream VPN extension signing are both preserved.
+
+## Installation and device gates
+
+The same-account iLoader installation was attempted after a fresh complete backup
+of 1,122 current configuration/user-document records (107,678,901 bytes).
+It failed during Windows extraction of `Madeira.app/i386-windows/clock.exe`:
+the OS reported a virus or potentially unwanted software, error 225. Read-only
+Defender records confirm new detections at 07:17 UTC. This is a different file
+from the historical `dxdiag.exe` block; prior user resolution is not evidence
+that this new detection is resolved or a false positive.
+
+The phone still reports Run #15/source `e5a9e05`, version 0.3.13. Run #18 is not
+installed. Stop installation retries and require the owner's review of the new
+Windows protection-history entry. Do not automate security UI, disable protection,
+restore quarantined files, add exclusions, rename/repackage to avoid detection,
+or strip required runtime files. A new CI build does not address this local block.
+After the owner resolves it, take another current full backup, use the same
+iLoader account, and verify source/version and data retention before launching.
+Keep private backups, account/team identifiers and game data outside this repo.
+
+The new-source live On/Off checks across all three pointer modes, held/queued
+gesture cancellation, virtual controls while Off, and independent game A/B
+persistence across switching and App relaunch are still pending. Hardware checks
+require real available hardware. CI and host stubs are not physical-device proof.
+Old Run #15's accepted editor tests do not prove the new mouse toggle.
+
+## Waiting and retention
+
+Use one existing download/monitor process. During passive waiting, check once per
+ten minutes without short model polling loops or routine notifications. Native
+outputs were reused; do not restart them for this small App change. Run #17's
+50-rerun exhaustion is final; Run #18 is successful and needs no retry. Further
+documentation edits require no build. The workflow source above remains immutable
+even when the fork's notes advance.

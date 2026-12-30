@@ -1,5 +1,23 @@
 # Madeira controller editor development
 
+## Latest build checkpoint — Run #18
+
+Run #18 (`52650175275`, attempt 7) succeeded at immutable source
+`24a03c3818210fe5812484f92a73b142cb1a1c4b`, version 0.3.30. The App-only stage
+reused all ten eligible Run #17 attempt-50 native artifacts. Real macOS preflight,
+SDK/provenance/restore, App compilation and all IPA gates passed. The retained IPA
+also passed independent local digest, ZIP, source, bundle, linked-code, runtime and
+licence verification. Do not rerun or rebuild this successful source for notes.
+See [Run #18 delivery evidence](docs/local-build/RUN18-DELIVERY.md) for its download,
+hash, expiry and separate installation/device status. iLoader currently fails on
+a new `i386-windows/clock.exe` Windows security detection (error 225). Owner
+review is required; do not retry or bypass protection. The installed Run #15
+checkpoint below is historical and does not contain the new mouse switch.
+
+When merely waiting, check every ten minutes, reuse one existing download/watch
+process and stay quiet unless an actionable change occurs. Do not consume model
+turns on short polling loops or repeat unaffected native work.
+
 ## Current App stage after completed Run #17 native outputs
 
 Run #17 at `65e0aab` completed all ten native artifacts. App never obtained a
@@ -11,7 +29,8 @@ option pins completed native job evidence to its run/source/repository/attempt.
 No automatic fallback from empty latest jobs is allowed. Full source/input/SDK,
 component success, artifact provenance/digest/expiry/CRC and IPA gates remain.
 Read the [latest ledger entry](docs/local-build/CI-LESSONS.md). Current-source
-App compilation, IPA verification and device tests are still separate pending gates.
+App compilation and independent IPA verification are now proven by Run #18;
+installation/device behavior remain separate gates in its delivery record.
 
 ## Current separate feature — per-game touchscreen mouse
 
