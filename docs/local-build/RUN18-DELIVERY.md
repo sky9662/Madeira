@@ -36,6 +36,24 @@ mouse label. Main App 0.3.30 and upstream VPN extension signing are both preserv
 
 ## Installation and device gates
 
+**Current checkpoint:** after the owner reported the blocked files restored,
+iLoader completed the same-account in-place upgrade on the explicitly selected
+USB iPhone 13 Pro Max. InstallationProxy independently confirms immutable source
+`24a03c3818210fe5812484f92a73b142cb1a1c4b` and version 0.3.30 under the same
+installed bundle identifier. The App launches. No security setting was changed
+by the agent and no runtime file was removed or repackaged.
+
+The fresh pre/post backup has 1,143 records each, with 1,142 exactly identical.
+The only changed file is the library JSON; its only semantic difference is an
+existing launcher's arguments becoming empty. Owner confirmation is pending
+whether another task intentionally made that change. Preserve the current value;
+do not overwrite it from an old backup or call every record unchanged. Possible
+concurrent control of the phone is being clarified before behavior tests.
+
+The following extraction/signing failures are historical, before that successful
+installation. New-source mouse behavior and per-game persistence are still
+pending; installation and launch are not a functional device pass.
+
 The same-account iLoader installation was attempted after a fresh complete backup
 of 1,122 current configuration/user-document records (107,678,901 bytes).
 It failed during Windows extraction of `Madeira.app/i386-windows/clock.exe`:
@@ -44,8 +62,8 @@ Defender records confirm new detections at 07:17 UTC. This is a different file
 from the historical `dxdiag.exe` block; prior user resolution is not evidence
 that this new detection is resolved or a false positive.
 
-The phone still reports Run #15/source `e5a9e05`, version 0.3.13. Run #18 is not
-installed. On December 30 at 17:17 UTC, the owner reported the `clock.exe` block
+At that failed-attempt checkpoint, the phone still reported Run #15/source
+`e5a9e05`, version 0.3.13. On December 30 at 17:17 UTC, the owner reported the `clock.exe` block
 handled and the phone unlocked. A new complete backup retained 1,143 records
 (107,764,046 bytes). One same-account iLoader retry passed the old extraction
 point but then failed on a **new** Windows detection for

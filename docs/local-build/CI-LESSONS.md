@@ -12,6 +12,14 @@ reuse after the original run exhausted its rerun cap without rebuilding natives.
 Independent local payload verification passed at 07:11 UTC. Its exact download,
 outer/inner hashes, size, source, bundle/version, linked-code markers, complete
 runtime/licence checks and expiry are in [Run #18 delivery](RUN18-DELIVERY.md).
+After owner resolution of the detections below, the same-account USB iLoader
+upgrade succeeded. InstallationProxy confirms source `24a03c3`/0.3.30, and the
+App launches. Fresh pre/post backups have 1,143 records: 1,142 match exactly,
+while the library JSON has one existing launcher-argument difference. Owner
+confirmation and coordination of possible concurrent phone work are pending;
+do not restore over current data, claim full equality or report mouse behavior
+passed. The failure sequence below is historical; no new CI build was needed.
+
 The fresh-backup iLoader attempt then failed locally while extracting
 `i386-windows/clock.exe`, Windows antivirus/PUA error 225, confirmed by read-only
 Defender detections at 07:17 UTC. The installed App remains Run #15/0.3.13.

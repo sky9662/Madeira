@@ -9,11 +9,14 @@ SDK/provenance/restore, App compilation and all IPA gates passed. The retained I
 also passed independent local digest, ZIP, source, bundle, linked-code, runtime and
 licence verification. Do not rerun or rebuild this successful source for notes.
 See [Run #18 delivery evidence](docs/local-build/RUN18-DELIVERY.md) for its download,
-hash, expiry and separate installation/device status. iLoader currently fails on
-a new `arm64ec-windows/d3d11.dll` Windows security detection (error 225), after
-the owner handled the previous `clock.exe` and `cryptsp.dll` detections. Owner
-review of each new block is required; do not retry or bypass protection. The installed Run #15
-checkpoint below is historical and does not contain the new mouse switch.
+hash, expiry and separate installation/device status. After the owner handled
+the Windows detections, iLoader completed the same-account USB upgrade. The phone
+now independently reports source `24a03c3`, version 0.3.30; the App launches.
+Of 1,143 pre/post backup records, 1,142 match exactly. The only library semantic
+difference is an existing launcher argument becoming empty; owner confirmation
+is pending. Do not restore current user data or claim full equality. Possible
+concurrent phone use also needs coordination before behavior tests. New switch
+device tests remain pending. The Run #15 checkpoint below is historical.
 
 When merely waiting, check every ten minutes, reuse one existing download/watch
 process and stay quiet unless an actionable change occurs. Do not consume model

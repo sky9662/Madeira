@@ -39,12 +39,15 @@ these limits instead of changing unrelated production code or calling them passe
 ## Remaining delivery gates
 
 The real current-source Xcode App build and independent retained-IPA verification
-passed in [Run #18](RUN18-DELIVERY.md). Fresh same-account iLoader backup/upgrade
-and phone checks remain separate gates. Test all modes
+passed in [Run #18](RUN18-DELIVERY.md). The fresh-backup same-account iLoader
+upgrade is complete, and the phone reports the exact source/version and launches.
+One existing launcher-argument difference in the library needs owner confirmation;
+all other 1,142 backup records match. Mouse behavior checks remain pending,
+with possible concurrent phone use being coordinated. Test all modes
 while a game runs, Off/On while dragging and with pending tap/hold, controller
 buttons while Off, hardware input where available, and game A Off / game B On
 across switching and App relaunch. Do not infer device behavior from host stubs.
-Run #15's installed 0.3.13 IPA does not contain this toggle.
+Run #15's historical 0.3.13 IPA does not contain this toggle.
 
 Changed 0.3.30 native pins invalidate the old 0.3.13 whole-donor path. Use matching
 component caches in a normal build; retain its outputs for later App-only reuse.
