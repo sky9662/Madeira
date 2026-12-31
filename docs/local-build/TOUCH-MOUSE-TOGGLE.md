@@ -42,11 +42,13 @@ The real current-source Xcode App build and independent retained-IPA verificatio
 passed in [Run #18](RUN18-DELIVERY.md). The fresh-backup same-account iLoader
 upgrade is complete, and the phone reports the exact source/version and launches.
 One existing launcher-argument difference in the library needs owner confirmation;
-all other 1,142 backup records match. Mouse behavior checks remain pending,
-with possible concurrent phone use being coordinated. Test all modes
-while a game runs, Off/On while dragging and with pending tap/hold, controller
-buttons while Off, hardware input where available, and game A Off / game B On
-across switching and App relaunch. Do not infer device behavior from host stubs.
+all other 1,142 backup records match at that historical upgrade checkpoint.
+After owner release, [bounded device results](RUN18-DEVICE-RESULTS.md) now establish
+live Touch/Absolute behavior, Off probes in all modes, virtual mouse-left while
+Off and persisted game state after App relaunch with other entries unchanged.
+Raw-camera motion, held/queued cancellation and hardware are still not physical
+passes. The new record includes clear original PR screenshots and a fresh
+current-data comparison. Do not infer device behavior from host stubs.
 Run #15's historical 0.3.13 IPA does not contain this toggle.
 
 Changed 0.3.30 native pins invalidate the old 0.3.13 whole-donor path. Use matching

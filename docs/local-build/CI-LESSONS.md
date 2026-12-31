@@ -16,9 +16,12 @@ After owner resolution of the detections below, the same-account USB iLoader
 upgrade succeeded. InstallationProxy confirms source `24a03c3`/0.3.30, and the
 App launches. Fresh pre/post backups have 1,143 records: 1,142 match exactly,
 while the library JSON has one existing launcher-argument difference. Owner
-confirmation and coordination of possible concurrent phone work are pending;
-do not restore over current data, claim full equality or report mouse behavior
-passed. The failure sequence below is historical; no new CI build was needed.
+confirmation remains pending for that historical argument change. The owner
+later released the phone; bounded live-switch, virtual mouse-left and relaunch
+observations are now recorded in [device results](RUN18-DEVICE-RESULTS.md). Preserve
+their explicit raw-camera/held-contact/hardware limits. Fresh current-data backup
+comparison supersedes the old snapshot for cleanup; never restore over another
+task. The failure sequence below is historical; no new CI build was needed.
 
 The fresh-backup iLoader attempt then failed locally while extracting
 `i386-windows/clock.exe`, Windows antivirus/PUA error 225, confirmed by read-only

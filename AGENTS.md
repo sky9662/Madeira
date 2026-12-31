@@ -14,9 +14,12 @@ the Windows detections, iLoader completed the same-account USB upgrade. The phon
 now independently reports source `24a03c3`, version 0.3.30; the App launches.
 Of 1,143 pre/post backup records, 1,142 match exactly. The only library semantic
 difference is an existing launcher argument becoming empty; owner confirmation
-is pending. Do not restore current user data or claim full equality. Possible
-concurrent phone use also needs coordination before behavior tests. New switch
-device tests remain pending. The Run #15 checkpoint below is historical.
+is pending. Do not restore current user data or claim full equality. The owner
+later released the phone; live Touch/Absolute behavior, Off probes in all modes,
+virtual mouse-left while Off and saved game-state relaunch passed bounded device
+observation. Read [the device results](docs/local-build/RUN18-DEVICE-RESULTS.md)
+for screenshots, current-data comparison and untested raw-camera/held-contact/
+hardware cases. The Run #15 checkpoint below is historical.
 
 When merely waiting, check every ten minutes, reuse one existing download/watch
 process and stay quiet unless an actionable change occurs. Do not consume model

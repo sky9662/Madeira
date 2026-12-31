@@ -48,11 +48,13 @@ The only changed file is the library JSON; its only semantic difference is an
 existing launcher's arguments becoming empty. Owner confirmation is pending
 whether another task intentionally made that change. Preserve the current value;
 do not overwrite it from an old backup or call every record unchanged. Possible
-concurrent control of the phone is being clarified before behavior tests.
+concurrent control was confirmed; the owner later released the phone. Bounded
+functional results and the fresh current-data comparison are in
+[Run #18 device results](RUN18-DEVICE-RESULTS.md).
 
 The following extraction/signing failures are historical, before that successful
-installation. New-source mouse behavior and per-game persistence are still
-pending; installation and launch are not a functional device pass.
+installation. Subsequent new-source device observations are recorded separately
+in the linked results; installation and launch alone are not a functional pass.
 
 The same-account iLoader installation was attempted after a fresh complete backup
 of 1,122 current configuration/user-document records (107,678,901 bytes).
@@ -86,10 +88,11 @@ After the owner resolves it, take another current full backup, use the same
 iLoader account, and verify source/version and data retention before launching.
 Keep private backups, account/team identifiers and game data outside this repo.
 
-The new-source live On/Off checks across all three pointer modes, held/queued
-gesture cancellation, virtual controls while Off, and independent game A/B
-persistence across switching and App relaunch are still pending. Hardware checks
-require real available hardware. CI and host stubs are not physical-device proof.
+The linked device record now covers live Touch/Absolute resumption, Off probes
+in all three modes, virtual mouse-left while Off, and saved game state after
+App relaunch with other entries unchanged. Raw 3D relative motion, held/queued
+cancellation, game B gameplay and hardware checks remain unproven on this device.
+CI and host stubs are not physical-device proof.
 Old Run #15's accepted editor tests do not prove the new mouse toggle.
 
 ## Waiting and retention
