@@ -60,9 +60,12 @@ remains strictly guarded, including SDK/provenance/digest/expiry checks.
 Seven focused host suites passed. Two broader checks fail identically on untouched
 official 10e871f (long-press fixture extraction and existing catalog problems);
 Wine-specific checks lack the local submodule. None is a passing device or Mac
-build. See [the toggle record](docs/local-build/TOUCH-MOUSE-TOGGLE.md). This is a
-potential third feature PR; do not add it to #763/#764 or submit it before testing
-and the user's decision. CI/build notes remain fork-only.
+build. See [the toggle record](docs/local-build/TOUCH-MOUSE-TOGGLE.md). After the
+user authorized submission, the independent [PR #784](https://github.com/willfaust/Madeira/pull/784)
+was opened at unchanged source `42d06af`, with two original screenshots under
+headings. One commit/five necessary files; no editor, build-tooling or operational
+notes mixed in. Latest upstream CI is `action_required`, not a passing build.
+Do not create a duplicate or infer new device coverage. CI/build notes remain fork-only.
 
 ## Submitted upstream PRs
 
@@ -129,8 +132,8 @@ tooling and our operational build notes stay in this fork and are not a third
 upstream PR. The later touchscreen-mouse request is an independent feature.
 Before preparing feature PRs, exclude fork-only CI and build
 notes from their final diffs while preserving required feature tests and licensing.
-The two editor PRs were authorized and submitted; obtain the user's decision
-after device testing before submitting the new touchscreen-mouse feature.
+The two editor PRs and the later independent touchscreen-mouse PR #784 were
+authorized and submitted. Keep their scopes and validation evidence separate.
 
 Before building an IPA or changing CI, read [the IPA runbook](docs/local-build/IPA-BUILD-RUNBOOK.md)
 and [persistent CI lessons](docs/local-build/CI-LESSONS.md) in full. These carry forward the

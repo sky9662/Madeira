@@ -35,9 +35,10 @@ Some composited captures omitted SwiftUI text layers. Use only the clear unedite
 originals retained locally: `outputs/pr-evidence/touchscreen-mouse-on.png`,
 `touchscreen-mouse-off.png`, and `touchscreen-mouse-game-controls-off.png`.
 The last image shows the persisted game switch after relaunch. Hashes and source
-are in the sibling screenshot manifest. These are prepared, not published assets.
-The local draft puts images immediately under its headings. Obtain the owner's
-submission decision before creating a new official feature PR.
+are in the sibling screenshot manifest. The owner subsequently authorized
+submission: [PR #784](https://github.com/willfaust/Madeira/pull/784) contains the
+session-On and game-Controls-Off originals immediately under its headings.
+Assets are published on a separate fork-only branch, outside the feature diff.
 
 ## Current-data comparison
 
@@ -53,5 +54,5 @@ or restore old data over another task's work. The earlier upgrade-era launcher
 argument discrepancy is a separate historical record and was not overwritten.
 
 This is a notes-only checkpoint. The successful build source and IPA hash remain
-unchanged. No reinstall, native build, CI rerun, security-policy change or official
-PR submission is needed to retain these results.
+unchanged. PR #784 was authorized and submitted using that bounded evidence.
+No reinstall, native build, CI rerun or security-policy change was needed.

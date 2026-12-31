@@ -3,7 +3,19 @@
 Feature-only branch: `feature/per-game-touch-mouse-toggle`, source `42d06af`,
 based on official 0.3.30 `10e871f`. It is independent of editor PRs #763/#764.
 The fork's `feature/controller-editor-native-reuse` integrates all three for testing.
-No new official PR has been submitted for this toggle.
+The owner authorized submission after the bounded device tests.
+[PR #784](https://github.com/willfaust/Madeira/pull/784) is open, ready for review,
+with one signed-off commit and five necessary files. Both original screenshots
+appear under headings; their immutable public URLs are on the fork-only
+`docs/touchscreen-mouse-pr-assets` branch. No screenshot binaries or operational
+build notes are in the feature diff. The workflow change only invokes its new
+regression test. Existing editor PRs #763/#764 remain separate and unchanged.
+
+Fresh verification found the unchanged head `42d06af` mergeable against official
+`81dce29`. Upstream Build IPA run `52908440522` reports `action_required`; it is
+not a compiler or device pass. No redundant fork build or native rebuild was
+started. The prior combined integration IPA and device evidence retain their
+exact source stamps and explicit coverage limits.
 
 Game page > Controls and the in-game Mouse & pointer / Mouse & keyboard sections
 have a Touchscreen mouse switch. On permits screen mouse input in all pointer
