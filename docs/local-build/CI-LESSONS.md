@@ -1,5 +1,44 @@
 # Persistent Madeira CI lessons
 
+## Castle Crashers startup and controller preparation — 2027-01-01
+
+The owner wanted a real game for controller input testing after Notepad editor
+tests. The installed iPhone 13 Pro Max remains exact Run #18 `24a03c3`, 0.3.30;
+the pending Automatic-policy Run #19 was not installed. Game entry Steam 204360
+pointed at its normal install directory with bits=0, which is not a broken exe
+path for a Dock launch. castle.exe exists; appmanifest StateFlags=4 and zero
+remaining download/staging bytes reported installation complete. Before setup,
+the UI's actual blocker was missing Valve client components, not a game crash.
+No Castle game-start had reached Wine in those captured logs.
+
+A fresh read-only backup completed with 1155 records. The existing Settings >
+Steam and Dock > Madeira Dock downloader installed its default January 2026
+client components from Valve, completing its existing pinned verification. The
+game then reached Press START without a new IPA, source change, reinstall,
+direct-exe/DRM workaround or Cloud-conflict choice. A live log open returned AFC
+UNKNOWN_ERROR; that failed read is not game-crash or successful-log evidence.
+Use the observed screen and subsequent current-data reads for bounded claims.
+
+Global touch controls had visible=true but zero controls. In the running game's
+Session menu, select the existing built-in Xbox controller layout for this game.
+All 18 virtual controller inputs appeared; one injected touch on virtual START
+advanced the game to its Classic/Fresh art choice. Leave that preference to the
+owner. This proves launch and bounded Start input, not movement/combat,
+simultaneous controls or post-editor gameplay. No such broader pass is claimed.
+
+The six-entry library comparison changed only Castle's last-played and normal
+session profile fields (layout/controls/size/opacity/overlay/display/mouse/zones).
+The five other entries are semantically identical. The named preset bank is
+byte-identical, preserving the owner's Xbox controller copy. Existing Run #18
+still persists its historical default-On mouse choice during profile saves;
+the new Automatic correction is separate. Do not restore old backups over the
+owner's next manual tests. Private backup, account, game and raw log data stay local.
+
+Separately, the owner manually reproduced continued resizing after lifting one
+finger during pinch, and reports accepting that behavior in practice. Describe
+the behavior plainly and owner acceptance accurately. Do not imply it was fixed,
+only an injection artifact, or that other controller/gameplay tests passed.
+
 ## PR #784 review — Automatic preserves existing behavior
 
 On 2027-01-01 the owner requested the correction in the maintainer's
