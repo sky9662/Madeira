@@ -8,8 +8,10 @@ on the game page and both session menus. Missing/null means Automatic, retaining
 the old overlay rules and game/global/process config precedence. Explicit On/Off
 override that policy live; returning to Automatic removes the saved override.
 Previously saved booleans remain explicit choices; do not guess which were
-intentional or migrate the owner's current data. New-source Mac/IPA/device proof
-is pending. The older default-On build and screenshots below remain historical.
+intentional or migrate the owner's current data. The corrected source's actual
+Mac build and independent IPA verification passed in [Run #19](RUN19-DELIVERY.md).
+Installation and Automatic device behavior remain pending; the phone is still on
+Run #18. The older default-On build and screenshots below remain historical.
 
 Feature-only branch: `feature/per-game-touch-mouse-toggle`, source `42d06af`,
 based on official 0.3.30 `10e871f`. It is independent of editor PRs #763/#764.

@@ -1,5 +1,18 @@
 # Madeira controller editor development
 
+## Latest verified IPA — Run #19
+
+Run #19 (`53090497869`, attempt 5) succeeded at immutable source
+`e7a281a73edfe1cca2140611d7552cc83eb65212`, version 0.3.30. It applies the #784
+Automatic-default correction to the proven Run #18 integration and reuses the
+ten Run #17 attempt-50 native outputs. Real Mac preflight, SDK/input/provenance,
+verified restoration, current App compilation and all IPA gates passed.
+Independent download/digest/ZIP/source/bundle/ARM64/runtime/licence verification
+completed at 2027-01-01 07:19 UTC. See [Run #19 delivery](docs/local-build/RUN19-DELIVERY.md).
+This IPA is retained locally and is not a new native donor. It has not been
+installed or tested on the phone; the owner's current Run #18/game state remains.
+Do not install automatically, retry a successful run or rebuild for these notes.
+
 ## PR #784 review follow-up — preserve existing defaults
 
 The owner requested the maintainer's compatibility correction: missing
@@ -8,11 +21,11 @@ The game page and both session menus offer Automatic/On/Off; only explicit On/Of
 override that policy. Returning to Automatic removes the persisted override.
 The current game/global/process configuration is resolved in that order without
 caching the first game's policy across sessions. Preserve held/queued cancellation.
-Source and host-test changes are separate from new Mac/IPA/device evidence.
+Current Mac/IPA evidence is recorded above; new-source device evidence is pending.
 The owner is manually testing #763 on the existing installed Run #18 integration.
 Do not replace that installation during their test. See the current ledger entry.
 
-## Latest build checkpoint — Run #18
+## Previous installed checkpoint — Run #18
 
 Run #18 (`52650175275`, attempt 7) succeeded at immutable source
 `24a03c3818210fe5812484f92a73b142cb1a1c4b`, version 0.3.30. The App-only stage

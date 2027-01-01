@@ -1,5 +1,34 @@
 # Persistent Madeira CI lessons
 
+## Run #19 — Automatic-default App-only IPA independently verified
+
+[Run #19](https://github.com/sky9662/Madeira/actions/runs/53090497869) succeeded
+on attempt 5 at 2027-01-01 06:47:23 UTC, actual source
+`e7a281a73edfe1cca2140611d7552cc83eb65212`. The first four attempts were the
+reviewed zero-step hosted-runner admission failure. Actual Mac job 164426587529
+passed full preflight, current SDK/native-input/historical-attempt provenance,
+digest/CRC native restoration, current App compilation and all IPA checks.
+Native jobs were skipped; no unchanged component was rescheduled. The App job
+ran 06:11:30–06:47:23 UTC; current App build/package took 06:17:28–06:46:17 UTC.
+Keep runner waiting distinct from actual compilation and earlier duration estimates.
+
+Artifact 18386781948 expires 2027-01-31 06:46:21 UTC. Its outer archive has
+291395438 bytes and SHA256
+`6a492a440710bd3dd9df7b0e4be7cfd1b512e2016762a214aa06ada1bf59b2ee`.
+One download process retained the original artifact and completed independent
+verification at 07:19:22 UTC. Actual IPA: 291395302 bytes, SHA256
+`b74427646578aadad1b76ea708f43d5b4afdd8ede33b92f6e11906fd4b4dea8f`.
+Artifact/run/repository/source/digest/expiry, ZIP CRC, exact original bundle and
+0.3.30 version/source stamp, ARM64 directly loaded Madeira.debug.dylib editor and
+touch-mouse code, all native runtime manifests/SDK and licences passed.
+Read [the delivery record](RUN19-DELIVERY.md) for retained files and separate gates.
+
+This is an IPA-only artifact, not a fresh native donor. No phone installation,
+App restart, game input, save change or Cloud-conflict action occurred during
+download/verification. Automatic UI/behavior requires its own new-source device
+test. Run #18 remains the phone checkpoint. Stop the completion heartbeat after
+delivery; do not rebuild solely to record success or alter #763/#764 scopes.
+
 ## Castle Crashers startup and controller preparation — 2027-01-01
 
 The owner wanted a real game for controller input testing after Notepad editor
