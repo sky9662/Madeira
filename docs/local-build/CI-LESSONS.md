@@ -35,6 +35,19 @@ Run #18 source `24a03c3` and applies only the same four-file feature correction.
 App and focused test bytes equal the canonical integrated repair. Keep this
 build source separate from both clean PR source and later operational-note SHAs.
 
+The clean #784 repair is `d4bc67e`; canonical integration is `ed99b1a`.
+The actual isolated App build source is `e7a281a73edfe1cca2140611d7552cc83eb65212`.
+Its actual-branch editor/preset/input/IPA/donor/archive preflight passed, App/test
+bytes match canonical integration, and the unchanged guard accepted fresh Run #17
+attempt-50 evidence and all ten nonexpired matching artifacts. Mac SDK recomputation,
+payload restoration, current App compilation and final IPA checks are still required.
+[Run #19](https://github.com/sky9662/Madeira/actions/runs/53090497869) is the one
+accepted App-only dispatch. Its watcher checks every 1200 seconds, caps forty
+admission-only retries and stops for other errors or the service rerun limit.
+The documented Run #11 request `52145794901` remains queued with no jobs; preserve
+it as an explicitly identified ghost request, not an active compiler/runner.
+Do not dispatch a duplicate. New-source build/IPA/device results remain pending.
+
 ## Run #18 — successful App-only handoff and independently verified IPA
 
 Run `52650175275` attempt 7, source `24a03c3818210fe5812484f92a73b142cb1a1c4b`,
