@@ -10,7 +10,7 @@ Run #17 attempt-50 native outputs. Its real Mac build and independent exact-sour
 bundle/version, linked-code, runtime/licence, ZIP and digest checks passed.
 Read [Run #18 delivery evidence](RUN18-DELIVERY.md) for the retained IPA, hashes,
 expiry and separate installation/device status. Never rebuild a successful source
-only for notes. Passive waiting checks are every ten minutes with one existing
+only for notes. Passive waiting checks are every twenty minutes with one existing
 process; no short polling loops or duplicate downloads.
 
 ## Sources read for this port

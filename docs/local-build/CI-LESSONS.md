@@ -1,5 +1,40 @@
 # Persistent Madeira CI lessons
 
+## PR #784 review — Automatic preserves existing behavior
+
+On 2027-01-01 the owner requested the correction in the maintainer's
+[review](https://github.com/willfaust/Madeira/pull/784#issuecomment-8267913637).
+The previous missing-key default forced library games On before consulting
+TouchMouseGate.mode, changing overlay suppression and ignoring configured policy.
+Missing/nil now means Automatic; game and both session UIs expose Automatic/On/Off.
+Explicit choices remain live and independent per game. Resetting Automatic stores
+no override. Mode resolves current game, global and process configuration in order,
+rather than retaining the first game's static value. No native input changed.
+
+Seven focused production-backed host suites and Swift parsing pass on the clean
+feature checkout. The updated suite exercises Automatic in all pointer/overlay
+combinations, config precedence and switching, explicit overrides and old-file
+round trips. Compiled negative controls reject forced-On defaults and ignored
+game/global settings. The first broad invocation found tests that call swiftc
+directly despite SWIFTC; adding the actual compiler directory to PATH reran the
+skipped/failed checks successfully. This was a local invocation issue, not an App
+compiler error. Keep the actual Mac preflight and UIKit/device gates separate.
+
+Use completed Run #17 attempt 50 for a new App-only build only after fresh
+provenance/full-set/input/SDK/digest/expiry validation. Never retry the exhausted
+Run #17 or rebuild unchanged native components. Current owner preference is a
+1200-second (twenty-minute) background runner check/retry interval with one watcher.
+Existing Run #18 remains the installed integration for the owner's #763 manual
+tests; do not replace it while those tests are in progress. No new-source IPA or
+device pass is claimed by the source repair or local tests.
+
+The canonical notes now include RUN18 delivery/device files outside the unchanged
+reuse allowlist. Do not widen the guard to build those documentation commits.
+The isolated `feature/touch-mouse-default-app-build` starts at actual successful
+Run #18 source `24a03c3` and applies only the same four-file feature correction.
+App and focused test bytes equal the canonical integrated repair. Keep this
+build source separate from both clean PR source and later operational-note SHAs.
+
 ## Run #18 — successful App-only handoff and independently verified IPA
 
 Run `52650175275` attempt 7, source `24a03c3818210fe5812484f92a73b142cb1a1c4b`,

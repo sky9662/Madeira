@@ -1,5 +1,16 @@
 # Per-game touchscreen mouse
 
+## Current review correction
+
+The maintainer requested preservation of the existing default and
+`MADEIRA_TOUCH_MOUSE` configuration. The repaired feature uses Automatic/On/Off
+on the game page and both session menus. Missing/null means Automatic, retaining
+the old overlay rules and game/global/process config precedence. Explicit On/Off
+override that policy live; returning to Automatic removes the saved override.
+Previously saved booleans remain explicit choices; do not guess which were
+intentional or migrate the owner's current data. New-source Mac/IPA/device proof
+is pending. The older default-On build and screenshots below remain historical.
+
 Feature-only branch: `feature/per-game-touch-mouse-toggle`, source `42d06af`,
 based on official 0.3.30 `10e871f`. It is independent of editor PRs #763/#764.
 The fork's `feature/controller-editor-native-reuse` integrates all three for testing.

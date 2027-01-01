@@ -1,5 +1,17 @@
 # Madeira controller editor development
 
+## PR #784 review follow-up — preserve existing defaults
+
+The owner requested the maintainer's compatibility correction: missing
+`touchMouse` means Automatic, preserving the old overlay/environment policy.
+The game page and both session menus offer Automatic/On/Off; only explicit On/Off
+override that policy. Returning to Automatic removes the persisted override.
+The current game/global/process configuration is resolved in that order without
+caching the first game's policy across sessions. Preserve held/queued cancellation.
+Source and host-test changes are separate from new Mac/IPA/device evidence.
+The owner is manually testing #763 on the existing installed Run #18 integration.
+Do not replace that installation during their test. See the current ledger entry.
+
 ## Latest build checkpoint — Run #18
 
 Run #18 (`52650175275`, attempt 7) succeeded at immutable source
@@ -21,7 +33,7 @@ observation. Read [the device results](docs/local-build/RUN18-DEVICE-RESULTS.md)
 for screenshots, current-data comparison and untested raw-camera/held-contact/
 hardware cases. The Run #15 checkpoint below is historical.
 
-When merely waiting, check every ten minutes, reuse one existing download/watch
+When merely waiting, check every twenty minutes, reuse one existing download/watch
 process and stay quiet unless an actionable change occurs. Do not consume model
 turns on short polling loops or repeat unaffected native work.
 
