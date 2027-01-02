@@ -8,9 +8,9 @@ The user requires these lessons to persist across future development tasks.
 Run #19, attempt 5, built source `e7a281a73edfe1cca2140611d7552cc83eb65212`
 using the unchanged App-only native-reuse contract and Run #17 attempt 50.
 Actual Mac build and independent local IPA verification passed. Full source,
-hashes, expiry, timings and pending device status are in
-[Run #19 delivery](RUN19-DELIVERY.md). Keep the existing phone installation and
-current game untouched until a separate authorized upgrade; no automatic install.
+hashes, expiry, timings, authorized installation and bounded device results are in
+[Run #19 delivery](RUN19-DELIVERY.md). Installed source is now e7a281a/0.3.30;
+all 1,190 pre/post upgrade files matched. Preserve the current installation/data.
 The successful IPA-only run does not refresh native artifacts or become a donor.
 
 ## Previous installed build — Run #18

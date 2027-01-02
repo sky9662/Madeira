@@ -1,5 +1,38 @@
 # Persistent Madeira CI lessons
 
+## Run #19 installed and bounded policy checks — 2027-01-02
+
+After the owner's separate authorization, iLoader completed the same-account
+USB in-place upgrade on the iPhone 13 Pro Max. InstallationProxy independently
+reported e7a281a/0.3.30. Before first launch, all 1,190 current-data backup records
+(115,751,620 bytes) matched exactly; no older fixture or save was restored.
+
+The game page and session Automatic selections removed the saved override.
+In a visible Notepad white area, Automatic/Absolute with the existing touch
+overlay visible left the cursor fixed; switching to On without relaunch made
+the same drag move it. Off/Touch left it fixed; restoring On/Touch immediately
+made that same drag move it. Settings were read from current data after each
+confirmed selection. Earlier black-window probes and unconfirmed taps are
+excluded: a disabled-input observation needs a working On positive control.
+Screenshot capture can omit native overlay layers; use a fresh capture/alternate
+capture route and verify actual saved values instead of guessing from a blank.
+
+After testing, On/Touch and all global input values were restored; a controlled
+restart of only the empty fixture's App confirmed persistence. Its expected
+stopped-session notice was dismissed. Five other library entries, the named
+layout store, and every backed-up Wine/save record match the fresh baseline.
+1,188/1,190 files remain byte-identical: input JSON has equal decoded values;
+library differences are the test game's lastPlayed and control UUIDs only.
+All 20 actions/geometry/remaining control fields match. Source confirms that
+loading a named layout intentionally creates fresh IDs. Do not roll back data
+to erase these normal run records. The phone is at Library; no other game was
+launched and no Cloud-conflict action occurred.
+
+These were USB-HID generated touches on real hardware, not human finger checks.
+Environment precedence on device, full-restart Automatic persistence, Relative,
+held/queued cancellation, external hardware and raw-camera games remain untested
+on this source. See [delivery](RUN19-DELIVERY.md); do not rebuild for these notes.
+
 ## Run #19 — Automatic-default App-only IPA independently verified
 
 [Run #19](https://github.com/sky9662/Madeira/actions/runs/53090497869) succeeded

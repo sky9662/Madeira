@@ -54,16 +54,42 @@ these public notes.
 
 ## Installation and device boundary
 
-**Not installed.** The phone remains on Run #18 source `24a03c3`/0.3.30 with the
-owner's current Castle Crashers/game state. Download and verification did not
-interact with the phone. Before any separately authorized in-place upgrade, take
-a fresh current-data backup and use the same established sideloading identity.
-Do not restore an old test fixture or resolve Cloud conflicts automatically.
+**Installed after separate owner authorization.** iLoader completed the same-account
+USB in-place upgrade on 2027-01-01. Independent phone metadata reports exact source
+e7a281a/0.3.30. All 1,190 pre/post current-data backup records, 115,751,620 bytes,
+matched before first launch. No old data or test fixture was restored.
 
-Automatic/On/Off, preservation of environment and overlay defaults, live changes,
-return to Automatic, per-game persistence, cancellation and other input routes
-still need this new source's physical checks. Old-source owner editor/gameplay
-reports and current CI success do not establish those new-source device results.
+Bounded checks completed 2027-01-02 using USB-HID touches on the real iPhone 13
+Pro Max and a visible empty Notepad test window:
+
+| Check | Observation |
+| --- | --- |
+| Game page / session Automatic | Saved touchMouse override removed |
+| Automatic / Absolute, touch overlay visible | White-window drag left cursor at about (476,182) |
+| Switch live to On / Absolute | Same drag moved cursor to about (456,152), without relaunch |
+| Off / Touch | Saved false confirmed; white-window drag left cursor fixed |
+| Restore On / Touch | Same drag immediately moved cursor to about (476,182) |
+| Restart only test App | On/Touch and original global input values persist |
+
+Earlier black-window probes lacked a working On positive control and are excluded.
+Unconfirmed picker taps are excluded; persisted settings were independently read.
+Capture can omit native overlay layers, so fresh captures and both screenshot
+routes were used. These checks are not human-finger or external-hardware tests.
+
+Final backup has 1,190 records, of which 1,188 are byte-identical. Input JSON
+decodes identically. The library differs only in the test game's lastPlayed and
+20 control UUIDs; actions, positions, scale and all remaining fields match.
+Library session loading calls ControlPresetStore.layout, which intentionally
+assigns fresh UUIDs to named-layout controls. The named layout store itself,
+all five other game entries and all backed-up Wine/save records remain identical.
+No rollback or Cloud action occurred. The controlled restart stopped only the
+empty fixture; its expected stopped notice was dismissed. Phone is at Library.
+
+Local reports: `outputs/run19-upgrade-data-verification.json` and
+`outputs/run19-device-results.json`; private backups and screenshots stay in work.
+Environment precedence on device, Automatic across a full App restart, Relative,
+held/queued-contact cancellation, external mouse/controller and raw-camera games
+remain untested on this source. Earlier owner editor/gameplay reports are separate.
 Run #19 uploads only an IPA and is not a complete native-artifact donor. Keep
 Run #17's native identity and real expiry unchanged. No further build is needed
 for this successful source or its delivery notes.

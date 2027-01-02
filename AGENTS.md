@@ -9,9 +9,13 @@ ten Run #17 attempt-50 native outputs. Real Mac preflight, SDK/input/provenance,
 verified restoration, current App compilation and all IPA gates passed.
 Independent download/digest/ZIP/source/bundle/ARM64/runtime/licence verification
 completed at 2027-01-01 07:19 UTC. See [Run #19 delivery](docs/local-build/RUN19-DELIVERY.md).
-This IPA is retained locally and is not a new native donor. It has not been
-installed or tested on the phone; the owner's current Run #18/game state remains.
-Do not install automatically, retry a successful run or rebuild for these notes.
+This IPA is retained locally and is not a new native donor. The owner subsequently
+authorized the same-account USB in-place upgrade. Installed source is independently
+verified as e7a281a/0.3.30; all 1,190 pre/post upgrade files matched before launch.
+Bounded new-source Automatic/On/Off live comparisons passed using USB HID on the
+real iPhone 13 Pro Max. Read the delivery record for evidence and explicit limits.
+The test fixture is stopped; On/Touch is restored and the phone is at Library.
+Do not reinstall, retry a successful run or rebuild for these notes.
 
 ## PR #784 review follow-up — preserve existing defaults
 
@@ -21,9 +25,10 @@ The game page and both session menus offer Automatic/On/Off; only explicit On/Of
 override that policy. Returning to Automatic removes the persisted override.
 The current game/global/process configuration is resolved in that order without
 caching the first game's policy across sessions. Preserve held/queued cancellation.
-Current Mac/IPA evidence is recorded above; new-source device evidence is pending.
-The owner is manually testing #763 on the existing installed Run #18 integration.
-Do not replace that installation during their test. See the current ledger entry.
+Current Mac/IPA and bounded new-source device evidence are recorded above.
+The owner's earlier human editor/gameplay report remains separate from these
+USB-HID mouse-policy checks. Untested environment, hardware and held-contact
+cases must not be reported as device passes. See the current ledger entry.
 
 ## Previous installed checkpoint — Run #18
 

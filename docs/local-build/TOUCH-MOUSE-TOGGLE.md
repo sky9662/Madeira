@@ -10,8 +10,13 @@ override that policy live; returning to Automatic removes the saved override.
 Previously saved booleans remain explicit choices; do not guess which were
 intentional or migrate the owner's current data. The corrected source's actual
 Mac build and independent IPA verification passed in [Run #19](RUN19-DELIVERY.md).
-Installation and Automatic device behavior remain pending; the phone is still on
-Run #18. The older default-On build and screenshots below remain historical.
+The authorized in-place installation now independently reports e7a281a/0.3.30.
+Bounded USB-HID real-device checks passed: Automatic removes the override and
+suppresses Absolute mouse movement with the touch overlay visible; On immediately
+enables that same input; Off suppresses Touch input; restored On immediately
+reenables it. Original On/Touch persists after App restart. See the delivery record
+for data comparisons and untested cases. This is not a human-finger or hardware
+input pass. The older default-On build and screenshots below remain historical.
 
 Feature-only branch: `feature/per-game-touch-mouse-toggle`, source `42d06af`,
 based on official 0.3.30 `10e871f`. It is independent of editor PRs #763/#764.
